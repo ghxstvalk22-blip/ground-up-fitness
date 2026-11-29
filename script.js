@@ -8815,20 +8815,59 @@ function setupUnfinishedWorkout() {
         box.innerHTML = `<div class="unfinished">
             <p class="kicker">Not finished yet</p>
             <h2 class="me-h2">${list.length === 1 ? "A workout isn't finished" : `${list.length} workouts aren't finished`}</h2>
-            <p class="unfinished-lede">Sets only count on My progress after you tap <strong>Finish workout</strong>. Finish these and they show up in your log, lifts, and weekly count.</p>
+            <p class="unfinished-lede">Sets only count on My progress after you tap <strong>Finish workout</strong>. Finish these and they show up in your log, lifts, and weekly count. Logged by mistake? Tap <strong>Not a workout</strong> to clear those sets.</p>
             <ul class="unfinished-list">${list.map((d, i) => {
                 const when = d.date === today ? "Today" : parseIso(d.date).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
                 const names = d.names.slice(0, 3).join(", ") + (d.names.length > 3 ? ` and ${d.names.length - 3} more` : "");
                 const href = planLink(d);
                 return `<li>
                     <span class="unfinished-info"><strong>${escapeHtml(when)}</strong><small>${plural(d.sets, "set")} · ${escapeHtml(names)}</small></span>
-                    ${href ? `<a class="btn btn-primary btn-compact" href="${escapeHtml(href)}">Finish it now</a>`
+                    <span class="unfinished-actions">${href ? `<a class="btn btn-primary btn-compact" href="${escapeHtml(href)}">Finish it now</a>`
                         : `<button type="button" class="btn btn-primary btn-compact" data-finish-logged="${i}" aria-label="Finish the workout from ${escapeHtml(when)}">Finish it now</button>`}
+                    <button type="button" class="text-button unfinished-clear" data-clear-logged="${i}" aria-label="Not a workout: clear the ${plural(d.sets, "set")} logged ${d.date === today ? "today" : `on ${escapeHtml(when)}`}">Not a workout</button></span>
                 </li>`;
             }).join("")}</ul>
         </div>`;
     }
+    // "Not a workout": clear sets logged by mistake (only the unfinished ones from that day), with Undo
+    function clearLogged(d) {
+        const log = getLog(), sessions = finishedSessions(), removed = {};
+        d.names.forEach((name) => {
+            const list = Array.isArray(log[name]) ? log[name] : [];
+            const gone = list.filter((en) => en && en.date === d.date && !isFinishedEntry(name, d.date, sessions));
+            if (!gone.length) return;
+            removed[name] = gone;
+            const keep = list.filter((en) => !gone.includes(en));
+            if (keep.length) log[name] = keep; else delete log[name];
+        });
+        store.set(LOG_KEY, log);
+        window.dispatchEvent(new CustomEvent("logchange", { detail: {} }));
+        render();
+        showToast("Sets cleared", `${d.sets} set${d.sets === 1 ? "" : "s"} from that day are gone.`);
+        const t = document.getElementById("toast");
+        if (t) {
+            t.insertAdjacentHTML("beforeend", '<button type="button" class="toast-link toast-undo" data-undo-clear>Undo</button>');
+            const u = t.querySelector("[data-undo-clear]");
+            clearTimeout(showToast.timer);
+            showToast.timer = setTimeout(() => { t.hidden = true; }, 12000);
+            try { u.focus({ preventScroll: true }); } catch (err) { /* ignore */ }
+            u.addEventListener("click", () => {
+                const now = getLog();
+                Object.entries(removed).forEach(([name, list]) => {
+                    now[name] = (Array.isArray(now[name]) ? now[name] : []).concat(list).sort((a, b) => String(a.date).localeCompare(String(b.date)));
+                });
+                store.set(LOG_KEY, now);
+                t.hidden = true;
+                window.dispatchEvent(new CustomEvent("logchange", { detail: {} }));
+                render();
+                const back = box.querySelector("[data-clear-logged]");
+                if (back) back.focus();
+            }, { once: true });
+        }
+    }
     box.addEventListener("click", (e) => {
+        const c = e.target.closest("[data-clear-logged]");
+        if (c) { const d = list[Number(c.dataset.clearLogged)]; if (d) clearLogged(d); return; }
         const b = e.target.closest("[data-finish-logged]");
         if (!b) return;
         const d = list[Number(b.dataset.finishLogged)];

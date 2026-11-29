@@ -3993,4 +3993,7 @@ body.rest-on .install-tip { display: none; }
 .unfinished-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .unfinished-info small { color: var(--muted); overflow-wrap: anywhere; }
 .unfinished-list .btn { flex-shrink: 0; }
+.unfinished-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; flex-shrink: 0; }
+.unfinished-clear { min-height: 36px; font-size: 0.85rem; color: var(--muted); }
+@media (max-width: 600px) { .unfinished-clear { min-height: 44px; } }
 @media (max-width: 600px) { .unfinished-list .btn { min-height: 44px; } }

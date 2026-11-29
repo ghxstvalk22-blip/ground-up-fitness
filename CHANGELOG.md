@@ -2,6 +2,10 @@
 
 Newest changes first. Each daily update adds an entry here.
 
+## 2026-11-29
+
+- **Clear sets you logged by mistake.** The "A workout isn't finished" note on My progress now has a small **Not a workout** button under each day's Finish it now. Tap it when those sets were a mistake (a test tap, the wrong day, a set you didn't actually do) and they're cleared, so the note stops asking you to finish them. A message with an **Undo** button lets you put them right back. Only that day's unfinished sets are cleared; finished workouts are never touched. Why: until now the only way to make the note go away was to finish the workout, which would count sets you never did. This was on the ideas list.
+
 ## 2026-11-28
 
 - **The home page now tells you about a workout you forgot to finish.** If you logged sets but never tapped **Finish workout**, the Up next card on the home page shows a small "1 workout isn't finished" link (or "2 workouts aren't finished"). Tap it and My progress opens right at the "A workout isn't finished" note, where one tap finishes it. While today's workout is still in progress, today's sets don't trigger it (Continue workout already covers those). Why: plenty of people go straight from the home page to Plans and never open My progress, so they never saw the note. This was on the ideas list.

@@ -1587,6 +1587,13 @@ async function openPage(browser, file, viewport, hash = "") {
             await page.waitForTimeout(400);
             check(await page.locator("#me-unfinished").isVisible() && (await page.locator('.me-tab[aria-selected="true"]').textContent()) === "Overview", "the home link opens My progress at the unfinished-workout note");
             await page.evaluate((lp) => { if (lp === null) localStorage.removeItem("gu-last-plan"); else localStorage.setItem("gu-last-plan", lp); }, keepPlanHome);
+            // "Not a workout" clears sets logged by mistake, and Undo puts them back
+            const clearBtn = page.locator("#me-unfinished [data-clear-logged]").first();
+            check(await clearBtn.isVisible() && (await clearBtn.boundingBox()).height >= 36, "each unfinished workout has a Not a workout button");
+            await clearBtn.click();
+            check(await page.locator("#me-unfinished").isHidden() && await page.evaluate(() => !(getLog()["Barbell row"] || []).length) && await page.locator("#toast [data-undo-clear]").isVisible(), "Not a workout clears those sets and offers Undo");
+            await page.click("#toast [data-undo-clear]");
+            check(await page.locator("#me-unfinished").isVisible() && await page.evaluate(() => (getLog()["Barbell row"] || []).length === 1), "Undo brings the cleared sets back");
             await page.click("#me-unfinished [data-finish-logged]");
             check(await page.locator("#me-unfinished").isHidden() && await page.evaluate(() => isFinishedEntry("Barbell row", isoDate(addDays(new Date(), -3)))), "Finish it now saves that day as a finished workout");
             await page.evaluate(() => store.set("gu-last-plan", { goal: "beginner", days: 3 }));

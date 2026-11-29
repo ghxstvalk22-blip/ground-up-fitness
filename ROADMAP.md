@@ -54,14 +54,15 @@ From the 2026-10-13 phone walkthroughs (four testers playing real gym-goers), st
 - [ ] Protein foods list: a small count next to each group heading ("4 of 6 shown") when a filter hides some foods.
 - [ ] Fitness Coach: when someone types "gluten-free", offer a button to save it as the Gluten-free choice on the protein foods list, so later ideas start gluten-free.
 - [ ] Fitness Coach: when Gluten-free is on, the vegan note could leave seitan out instead of naming it with a "skip it" warning.
-- [ ] Unfinished workouts note: a small "Not a workout" option to clear sets logged by mistake instead of finishing them.
 - [ ] Up next card on the home page: when today's workout is in progress and other days are unfinished, a short "Finish older ones" hint in the In progress line.
+- [ ] Log tab: a "Not a workout" option on the unfinished line too, for people who spot a mistaken set while scrolling their log.
 
 ## Blocked
 
 (Nothing yet.)
 
 ## Done
+- [x] 2026-11-29: Unfinished workouts note on My progress: each day now has a small "Not a workout" button that clears sets logged by mistake (only that day's unfinished sets; finished workouts are never touched), with an Undo button in the message that puts them back.
 - [x] 2026-11-28: Home page Up next card: a small "1 workout isn't finished" link (or "2 workouts aren't finished") when sets from the last 30 days were logged without Finish workout. It opens My progress right at the "A workout isn't finished" note. Today's sets stay out of it while today's workout is in progress.
 - [x] 2026-11-27: Log tab: the "exercises logged in a workout you haven't finished yet" line now has a "Finish them now" link that opens the Overview tab right at the "A workout isn't finished" note. The line also clears itself once everything is finished.
 - [x] 2026-11-26: My progress: an "A workout isn't finished" note on Overview when sets from the last 30 days were logged but Finish workout was never tapped. "Finish it now" finishes today's plan workout on Plans (day checked off, usual Workout saved screen) or saves an older day as a finished workout right there, so those sets count in the log, lifts and weekly count.
