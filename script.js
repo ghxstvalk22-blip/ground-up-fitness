@@ -8795,6 +8795,40 @@ function unfinishedLogDays(days = 30) {
     return [...byDate.values()].sort((a, b) => b.date.localeCompare(a.date));
 }
 
+// "Not a workout": clear one day's unfinished sets (from unfinishedLogDays) logged by mistake.
+// Finished workouts are never touched. Shows a message with Undo; onUndo runs after Undo puts them back.
+function clearLoggedDay(d, onUndo) {
+    const log = getLog(), sessions = finishedSessions(), removed = {};
+    d.names.forEach((name) => {
+        const list = Array.isArray(log[name]) ? log[name] : [];
+        const gone = list.filter((en) => en && en.date === d.date && !isFinishedEntry(name, d.date, sessions));
+        if (!gone.length) return;
+        removed[name] = gone;
+        const keep = list.filter((en) => !gone.includes(en));
+        if (keep.length) log[name] = keep; else delete log[name];
+    });
+    store.set(LOG_KEY, log);
+    window.dispatchEvent(new CustomEvent("logchange", { detail: {} }));
+    showToast("Sets cleared", `${d.sets} set${d.sets === 1 ? "" : "s"} from that day are gone.`);
+    const t = document.getElementById("toast");
+    if (!t) return;
+    t.insertAdjacentHTML("beforeend", '<button type="button" class="toast-link toast-undo" data-undo-clear>Undo</button>');
+    const u = t.querySelector("[data-undo-clear]");
+    clearTimeout(showToast.timer);
+    showToast.timer = setTimeout(() => { t.hidden = true; }, 12000);
+    try { u.focus({ preventScroll: true }); } catch (err) { /* ignore */ }
+    u.addEventListener("click", () => {
+        const now = getLog();
+        Object.entries(removed).forEach(([name, list]) => {
+            now[name] = (Array.isArray(now[name]) ? now[name] : []).concat(list).sort((a, b) => String(a.date).localeCompare(String(b.date)));
+        });
+        store.set(LOG_KEY, now);
+        t.hidden = true;
+        window.dispatchEvent(new CustomEvent("logchange", { detail: {} }));
+        if (typeof onUndo === "function") onUndo();
+    }, { once: true });
+}
+
 function setupUnfinishedWorkout() {
     const box = document.getElementById("me-unfinished");
     if (!box) return;
@@ -8831,39 +8865,8 @@ function setupUnfinishedWorkout() {
     }
     // "Not a workout": clear sets logged by mistake (only the unfinished ones from that day), with Undo
     function clearLogged(d) {
-        const log = getLog(), sessions = finishedSessions(), removed = {};
-        d.names.forEach((name) => {
-            const list = Array.isArray(log[name]) ? log[name] : [];
-            const gone = list.filter((en) => en && en.date === d.date && !isFinishedEntry(name, d.date, sessions));
-            if (!gone.length) return;
-            removed[name] = gone;
-            const keep = list.filter((en) => !gone.includes(en));
-            if (keep.length) log[name] = keep; else delete log[name];
-        });
-        store.set(LOG_KEY, log);
-        window.dispatchEvent(new CustomEvent("logchange", { detail: {} }));
+        clearLoggedDay(d, () => { const back = box.querySelector("[data-clear-logged]"); if (back) back.focus(); });
         render();
-        showToast("Sets cleared", `${d.sets} set${d.sets === 1 ? "" : "s"} from that day are gone.`);
-        const t = document.getElementById("toast");
-        if (t) {
-            t.insertAdjacentHTML("beforeend", '<button type="button" class="toast-link toast-undo" data-undo-clear>Undo</button>');
-            const u = t.querySelector("[data-undo-clear]");
-            clearTimeout(showToast.timer);
-            showToast.timer = setTimeout(() => { t.hidden = true; }, 12000);
-            try { u.focus({ preventScroll: true }); } catch (err) { /* ignore */ }
-            u.addEventListener("click", () => {
-                const now = getLog();
-                Object.entries(removed).forEach(([name, list]) => {
-                    now[name] = (Array.isArray(now[name]) ? now[name] : []).concat(list).sort((a, b) => String(a.date).localeCompare(String(b.date)));
-                });
-                store.set(LOG_KEY, now);
-                t.hidden = true;
-                window.dispatchEvent(new CustomEvent("logchange", { detail: {} }));
-                render();
-                const back = box.querySelector("[data-clear-logged]");
-                if (back) back.focus();
-            }, { once: true });
-        }
     }
     box.addEventListener("click", (e) => {
         const c = e.target.closest("[data-clear-logged]");
@@ -8956,8 +8959,13 @@ function setupLogHistory() {
         if (!undo && pending > 0) {
             const lead = `${pending} exercise${pending === 1 ? "" : "s"} logged in a workout you haven't finished yet.`;
             // Recent ones are listed on Overview with "Finish it now": link straight there
-            status.innerHTML = unfinishedLogDays().length
-                ? `${escapeHtml(lead)} <button type="button" class="text-button log-finish-link" data-me-open="overview" data-me-target="me-unfinished">Finish ${pending === 1 ? "it" : "them"} now</button>`
+            const open = unfinishedLogDays();
+            // All of them from one day: "Not a workout" clears that day's sets right here (with Undo)
+            const oneDay = open.length === 1 && open[0].names.length === pending;
+            status.innerHTML = open.length
+                ? `${escapeHtml(lead)} <button type="button" class="text-button log-finish-link" data-me-open="overview" data-me-target="me-unfinished">Finish ${pending === 1 ? "it" : "them"} now</button>${oneDay
+                    ? ` <button type="button" class="text-button log-clear-link" data-log-clear aria-label="Not a workout: clear the ${open[0].sets} set${open[0].sets === 1 ? "" : "s"} you haven't finished">Not a workout</button>`
+                    : open.length > 1 ? ` <span class="log-clear-hint">Logged by mistake? Clear them there.</span>` : ""}`
                 : escapeHtml(`${lead} Tap Finish workout on Plans to add ${pending === 1 ? "it" : "them"} here.`);
             status.dataset.pending = "1";
         } else if (!undo && status.dataset.pending) {
@@ -9067,6 +9075,12 @@ function setupLogHistory() {
         if (u) u.focus();
     });
     status.addEventListener("click", (e) => {
+        // "Not a workout" on the unfinished line: clear that day's sets logged by mistake (Undo in the message)
+        if (e.target.closest("[data-log-clear]")) {
+            const d = unfinishedLogDays()[0];
+            if (d) clearLoggedDay(d, () => { const back = status.querySelector("[data-log-clear]"); if (back) back.focus(); });
+            return;
+        }
         if (!e.target.closest("#log-undo") || !undo) return;
         const log = getLog();
         log[undo.name] = (Array.isArray(log[undo.name]) ? log[undo.name] : []).concat(undo.entry);

@@ -1433,6 +1433,8 @@ select, input, textarea {
 .btn-compact { padding: 10px 16px; font-size: 0.72rem; }
 .log-status { margin: 6px 0 0; font-size: 0.8rem; color: var(--bad); min-height: 0; }
 .log-status .log-finish-link { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; min-height: 44px; padding: 0 2px; }
+.log-status .log-clear-link { color: var(--muted); text-decoration: underline; text-underline-offset: 3px; min-height: 44px; padding: 0 2px; margin-left: 6px; }
+.log-status .log-clear-hint { color: var(--muted); }
 #me-unfinished { scroll-margin-top: calc(var(--header-h, 64px) + 64px); }
 #me-unfinished:focus { outline: none; }
 #me-unfinished:focus-visible .unfinished { outline: 2px solid var(--volt); outline-offset: 2px; }

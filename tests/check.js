@@ -1572,6 +1572,13 @@ async function openPage(browser, file, viewport, hash = "") {
             // The Log tab's "not finished yet" line links straight to that note
             await page.click('[data-me-go="log"]');
             check(await page.locator("#log-history-status .log-finish-link").isVisible(), "the Log tab's unfinished line has a Finish it now link");
+            // ...and a "Not a workout" button that clears that day's sets right there, with Undo
+            const logClear = page.locator("#log-history-status [data-log-clear]");
+            check(await logClear.isVisible() && (await logClear.boundingBox()).height >= 44, "the Log tab's unfinished line has a Not a workout button (44px tall)");
+            await logClear.click();
+            check(await page.evaluate(() => !(getLog()["Barbell row"] || []).length) && !/haven't finished/.test(await page.locator("#log-history-status").textContent()) && await page.locator("#toast [data-undo-clear]").isVisible(), "Not a workout on the Log tab clears those sets and the line, and offers Undo");
+            await page.click("#toast [data-undo-clear]");
+            check(await page.evaluate(() => (getLog()["Barbell row"] || []).length === 1) && await page.locator("#log-history-status .log-finish-link").isVisible(), "Undo on the Log tab brings the sets and the line back");
             await page.click("#log-history-status .log-finish-link");
             check(await page.locator("#me-unfinished").isVisible() && (await page.locator('.me-tab[aria-selected="true"]').textContent()) === "Overview" && await page.evaluate(() => document.activeElement && document.activeElement.id === "me-unfinished"), "that link opens Overview at the unfinished-workout note");
             // The home page's Up next card links to the same note

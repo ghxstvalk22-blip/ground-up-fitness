@@ -55,13 +55,14 @@ From the 2026-10-13 phone walkthroughs (four testers playing real gym-goers), st
 - [ ] Fitness Coach: when someone types "gluten-free", offer a button to save it as the Gluten-free choice on the protein foods list, so later ideas start gluten-free.
 - [ ] Fitness Coach: when Gluten-free is on, the vegan note could leave seitan out instead of naming it with a "skip it" warning.
 - [ ] Up next card on the home page: when today's workout is in progress and other days are unfinished, a short "Finish older ones" hint in the In progress line.
-- [ ] Log tab: a "Not a workout" option on the unfinished line too, for people who spot a mistaken set while scrolling their log.
+- [ ] Log tab: when the unfinished sets span several days, a small day picker on the unfinished line so "Not a workout" works there too without going to Overview.
 
 ## Blocked
 
 (Nothing yet.)
 
 ## Done
+- [x] 2026-11-30: Log tab: the "logged in a workout you haven't finished yet" line now has a "Not a workout" button next to "Finish it now" (when those sets are all from one day). It clears them right there, with an Undo button in the message. When they span several days, the line points to the Overview note to clear them.
 - [x] 2026-11-29: Unfinished workouts note on My progress: each day now has a small "Not a workout" button that clears sets logged by mistake (only that day's unfinished sets; finished workouts are never touched), with an Undo button in the message that puts them back.
 - [x] 2026-11-28: Home page Up next card: a small "1 workout isn't finished" link (or "2 workouts aren't finished") when sets from the last 30 days were logged without Finish workout. It opens My progress right at the "A workout isn't finished" note. Today's sets stay out of it while today's workout is in progress.
 - [x] 2026-11-27: Log tab: the "exercises logged in a workout you haven't finished yet" line now has a "Finish them now" link that opens the Overview tab right at the "A workout isn't finished" note. The line also clears itself once everything is finished.
