@@ -2,6 +2,11 @@
 
 Newest changes first. Each daily update adds an entry here.
 
+## 2026-12-01
+
+- **Pick the day to clear on the Log tab.** When sets logged by mistake are spread over several days, the Log tab's "haven't finished yet" line now has a small day picker (for example "Sat, Nov 28 (2 sets)") and a **Not a workout** button, so you can clear just that day right there, with **Undo** in the message. Before, it only worked when everything was from one day; otherwise you had to switch to Overview. Finished workouts are never touched. This was on the ideas list.
+- Behind the scenes: the site test now accepts the browser's report that it blocked a planted bit of code in a tampered chat (that block is the safety feature working), so newer browsers don't fail the check.
+
 ## 2026-11-30
 
 - **Clear mistaken sets from the Log tab too.** On My progress, the Log tab shows a line when some sets are in a workout you haven't finished yet. Next to its "Finish it now" link there's now a **Not a workout** button: tap it when those sets were a mistake and they're cleared right there, with an **Undo** button in the message to put them back. It shows when the unfinished sets are all from one day; if they're from several days, the line points you to the Overview note, where each day has its own button. Finished workouts are never touched. Why: people often spot a wrong set while scrolling their log, and had to switch tabs to clear it. This was on the ideas list.

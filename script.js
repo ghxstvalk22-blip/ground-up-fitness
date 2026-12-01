@@ -8956,6 +8956,17 @@ function setupLogHistory() {
             <li><strong>${fmt(dayCount)}</strong> day${dayCount === 1 ? "" : "s"}</li>
             ${pick && heaviest && heaviest.w ? `<li><strong>${trimNum(roundWeight(heaviest.w, unit))}</strong> ${unit} heaviest set (× ${heaviest.r})</li>` : ""}` : "";
         const pending = Object.values(getLog()).reduce((t, list) => t + (Array.isArray(list) ? list.length : 0), 0) - all.length;
+        // Unfinished sets from several days: a small day picker so "Not a workout" works here too
+        function dayPicker(open) {
+            const today = isoDate(new Date());
+            const opts = open.map((d) => {
+                const when = d.date === today ? "Today" : parseIso(d.date).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+                return `<option value="${escapeHtml(d.date)}">${escapeHtml(`${when} (${d.sets} set${d.sets === 1 ? "" : "s"})`)}</option>`;
+            }).join("");
+            return ` <span class="log-clear-pick"><label class="log-clear-hint" for="log-clear-day">Logged by mistake? Day:</label>
+                <select id="log-clear-day" data-log-clear-day>${opts}</select>
+                <button type="button" class="text-button log-clear-link" data-log-clear aria-label="Not a workout: clear the unfinished sets from the day you picked">Not a workout</button></span>`;
+        }
         if (!undo && pending > 0) {
             const lead = `${pending} exercise${pending === 1 ? "" : "s"} logged in a workout you haven't finished yet.`;
             // Recent ones are listed on Overview with "Finish it now": link straight there
@@ -8965,7 +8976,7 @@ function setupLogHistory() {
             status.innerHTML = open.length
                 ? `${escapeHtml(lead)} <button type="button" class="text-button log-finish-link" data-me-open="overview" data-me-target="me-unfinished">Finish ${pending === 1 ? "it" : "them"} now</button>${oneDay
                     ? ` <button type="button" class="text-button log-clear-link" data-log-clear aria-label="Not a workout: clear the ${open[0].sets} set${open[0].sets === 1 ? "" : "s"} you haven't finished">Not a workout</button>`
-                    : open.length > 1 ? ` <span class="log-clear-hint">Logged by mistake? Clear them there.</span>` : ""}`
+                    : open.length > 1 ? dayPicker(open) : ""}`
                 : escapeHtml(`${lead} Tap Finish workout on Plans to add ${pending === 1 ? "it" : "them"} here.`);
             status.dataset.pending = "1";
         } else if (!undo && status.dataset.pending) {
@@ -9077,7 +9088,9 @@ function setupLogHistory() {
     status.addEventListener("click", (e) => {
         // "Not a workout" on the unfinished line: clear that day's sets logged by mistake (Undo in the message)
         if (e.target.closest("[data-log-clear]")) {
-            const d = unfinishedLogDays()[0];
+            const pick = status.querySelector("[data-log-clear-day]");
+            const open = unfinishedLogDays();
+            const d = pick ? open.find((x) => x.date === pick.value) : open[0];
             if (d) clearLoggedDay(d, () => { const back = status.querySelector("[data-log-clear]"); if (back) back.focus(); });
             return;
         }

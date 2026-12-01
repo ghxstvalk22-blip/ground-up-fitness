@@ -1087,6 +1087,8 @@ async function openPage(browser, file, viewport, hash = "") {
             await page.locator(".coach-log a").first().click({ force: true }).catch(() => {});
             await page.locator(".coach-log p").first().click({ force: true }).catch(() => {});
             check(await page.evaluate(() => !window.__pwned && !document.querySelector(".coach-log img, .coach-log [onclick], .coach-log a[href^='javascript']")), "a tampered saved chat can't run code");
+            // The page's security policy blocking the planted handlers is the defense working (newer Chromium reports it), not a script error
+            for (let i = errors.length - 1; i >= 0; i--) if (/inline event handler violates the following Content Security Policy/.test(errors[i])) errors.splice(i, 1);
             await page.click("#coach-clear");
             check(await page.locator(".coach-msg").count() === 1, "Clear chat starts a fresh conversation");
             check(errors.length === 0, `no script errors ${errors.length ? JSON.stringify(errors) : ""}`);
@@ -1579,6 +1581,21 @@ async function openPage(browser, file, viewport, hash = "") {
             check(await page.evaluate(() => !(getLog()["Barbell row"] || []).length) && !/haven't finished/.test(await page.locator("#log-history-status").textContent()) && await page.locator("#toast [data-undo-clear]").isVisible(), "Not a workout on the Log tab clears those sets and the line, and offers Undo");
             await page.click("#toast [data-undo-clear]");
             check(await page.evaluate(() => (getLog()["Barbell row"] || []).length === 1) && await page.locator("#log-history-status .log-finish-link").isVisible(), "Undo on the Log tab brings the sets and the line back");
+            // Sets from two days: a day picker on the line lets "Not a workout" clear just the day picked
+            await page.evaluate(() => {
+                const log = getLog();
+                log["Goblet squat"] = [{ date: isoDate(addDays(new Date(), -1)), unit: "lb", sets: [{ w: 30, r: 10 }] }];
+                store.set(LOG_KEY, log);
+                window.dispatchEvent(new CustomEvent("logchange", { detail: {} }));
+            });
+            const dayPick = page.locator("#log-history-status [data-log-clear-day]");
+            check(await dayPick.isVisible() && await page.locator("#log-history-status label[for='log-clear-day']").isVisible() && (await dayPick.locator("option").count()) === 2 && (await dayPick.boundingBox()).height >= 44, "unfinished sets from two days show a labeled day picker (44px tall) on the Log tab");
+            await dayPick.selectOption(await page.evaluate(() => isoDate(addDays(new Date(), -3))));
+            await page.click("#log-history-status [data-log-clear]");
+            check(await page.evaluate(() => !(getLog()["Barbell row"] || []).length && (getLog()["Goblet squat"] || []).length === 1), "Not a workout clears only the day picked in the Log tab's day picker");
+            await page.click("#toast [data-undo-clear]");
+            await page.evaluate(() => { const log = getLog(); delete log["Goblet squat"]; store.set(LOG_KEY, log); window.dispatchEvent(new CustomEvent("logchange", { detail: {} })); });
+            check(await page.evaluate(() => (getLog()["Barbell row"] || []).length === 1) && !(await page.locator("#log-history-status [data-log-clear-day]").count()), "Undo puts the picked day back, and the picker goes away with one day left");
             await page.click("#log-history-status .log-finish-link");
             check(await page.locator("#me-unfinished").isVisible() && (await page.locator('.me-tab[aria-selected="true"]').textContent()) === "Overview" && await page.evaluate(() => document.activeElement && document.activeElement.id === "me-unfinished"), "that link opens Overview at the unfinished-workout note");
             // The home page's Up next card links to the same note
