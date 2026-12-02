@@ -2,6 +2,10 @@
 
 Newest changes first. Each daily update adds an entry here.
 
+## 2026-12-02
+
+- **Real sets for smaller lifts on the Lifts tab.** On My progress → Lifts, exercises like curls and raises now show your heaviest set (for example "25 lb × 10") instead of an estimated one-rep max, which means little for a curl. The "In 8 weeks" column shows a real set to aim for: the next weight up at the same reps, or a few more reps first if it's too early for a heavier weight. Tapping **Chart** on one of these shows your heaviest set each session. Big lifts like squat, bench and deadlift still show the estimated max. This matches what "Your best lifts" on the Overview tab already does, and was on the ideas list.
+
 ## 2026-12-01
 
 - **Pick the day to clear on the Log tab.** When sets logged by mistake are spread over several days, the Log tab's "haven't finished yet" line now has a small day picker (for example "Sat, Nov 28 (2 sets)") and a **Not a workout** button, so you can clear just that day right there, with **Undo** in the message. Before, it only worked when everything was from one day; otherwise you had to switch to Overview. Finished workouts are never touched. This was on the ideas list.

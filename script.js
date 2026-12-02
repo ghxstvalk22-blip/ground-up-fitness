@@ -9205,7 +9205,24 @@ function setupDashboard() {
         const top = Math.max(...best.sets.map((s) => roundWeight(toUnit(s.w, best.unit, profile.unit), profile.unit)));
         const nowMax = proj.now;
         const laterMax = proj.projection[proj.projection.length - 1].value;
-        return { entries, proj, last, lastSets, top, nowMax, laterMax, nowReps: repsAt(nowMax, top), laterReps: repsAt(laterMax, top) };
+        // Smaller lifts (curls, raises): a one-rep max means little, so show the heaviest set ("25 × 12") like Your best lifts,
+        // and where it's headed as a real set: the next weight jumps at the same reps, or more reps at the same weight
+        let heavy = null;
+        if (top > 0 && !BIG_LIFT.test(name)) {
+            const hs = heaviestSet(best, profile.unit);
+            if (hs) {
+                const u = profile.unit;
+                const w = roundWeight(hs.w, u, name);
+                let next = w;
+                for (let i = 0; i < 12; i++) {
+                    const cand = next + weightStep(name, u, next);
+                    if (e1rm(cand, hs.r) > laterMax + 1e-9) break;
+                    next = cand;
+                }
+                heavy = { w, r: hs.r, later: next > w ? { w: next, r: hs.r } : { w, r: Math.max(hs.r, Math.min(hs.r + 6, repsAt(laterMax, w))) } };
+            }
+        }
+        return { entries, proj, last, lastSets, top, nowMax, laterMax, nowReps: repsAt(nowMax, top), laterReps: repsAt(laterMax, top), heavy };
     }
 
     function renderLifts(profile, mode) {
@@ -9227,9 +9244,12 @@ function setupDashboard() {
         tbody.innerHTML = names.map((n) => {
             const x = liftSummary(n, profile);
             const lastText = x.lastSets.map((s) => (s.w ? `${trimNum(s.w)}×${s.r}` : `${s.r}`)).join(", ");
-            const strength = [`${liftNum(x.nowMax, u)} ${u} max`, `${liftNum(x.laterMax, u)} ${u} max`];
+            const strength = x.heavy
+                ? [`<span class="lift-heavy">${trimNum(x.heavy.w)} ${u} × ${x.heavy.r}</span><small>heaviest set</small>`, `${trimNum(x.heavy.later.w)} ${u} × ${x.heavy.later.r}<small>${x.heavy.later.w > x.heavy.w ? "heavier, same reps" : "more reps first"}</small>`]
+                : [`${liftNum(x.nowMax, u)} ${u} max`, `${liftNum(x.laterMax, u)} ${u} max`];
             const endurance = x.top ? [`${x.nowReps} reps @ ${trimNum(x.top)}`, `${x.laterReps} reps @ ${trimNum(x.top)}`] : ["Bodyweight", "Bodyweight"];
             let cells = mode === "strength" ? strength : mode === "endurance" ? endurance
+                : x.heavy ? strength
                 : [`${strength[0]}<small>${endurance[0]}</small>`, `${strength[1]}<small>${endurance[1]}</small>`];
             // Bodyweight moves: no max to estimate, so show reps
             if (!x.top || !Number.isFinite(x.nowMax)) cells = [`${Math.max(...x.lastSets.map((st) => st.r))} reps<small>best set last time</small>`, `More reps<small>then the harder version</small>`];
@@ -9265,6 +9285,14 @@ function setupDashboard() {
             $("lift-chart-title").textContent = `${name}: reps you could do at ${trimNum(x.top)} ${u}`;
             drawTrendChart(svg, pts, prj, { unit: "reps", label: (v) => String(Math.round(v)) });
             $("lift-chart-note").textContent = `About ${x.nowReps} reps at ${trimNum(x.top)} ${u} now, and about ${x.laterReps} by ${shortDate(prj[prj.length - 1].date)} on your current trend. For endurance, sets of 12 to 20 with short rests build this fastest.`;
+        } else if (x.heavy) {
+            // Smaller lifts: chart the heaviest set each session, with the 8-week trend turned into weight at the same reps
+            const pts = x.entries.map((en, i) => { const hs = heaviestSet(en, u); return hs ? { date: x.proj.points[i] ? x.proj.points[i].date : parseIso(en.date), value: roundWeight(hs.w, u, name) } : null; }).filter(Boolean);
+            const at = (v) => v / (1 + Math.min(x.heavy.r, 15) / 30);
+            const prj = x.proj.projection.map((p) => ({ date: p.date, value: Math.max(x.heavy.w, at(p.value)) }));
+            $("lift-chart-title").textContent = `${name}: heaviest set (${u})`;
+            drawTrendChart(svg, pts.length ? pts : [{ date: parseIso(x.last.date), value: x.heavy.w }], prj, { unit: u });
+            $("lift-chart-note").textContent = `Your heaviest set is ${trimNum(x.heavy.w)} ${u} × ${x.heavy.r}. On your current trend, aim for ${trimNum(x.heavy.later.w)} ${u} × ${x.heavy.later.r} by ${shortDate(prj[prj.length - 1].date)}${x.heavy.later.w > x.heavy.w ? "" : ": add reps first, then move up a weight"}. Smaller lifts like this show real sets instead of an estimated max, which means little for a curl or a raise. A projection, not a promise.`;
         } else {
             $("lift-chart-title").textContent = `${name}: estimated one-rep max (${u})`;
             drawTrendChart(svg, x.proj.points, x.proj.projection, { unit: u });

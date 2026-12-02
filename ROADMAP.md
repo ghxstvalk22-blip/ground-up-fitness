@@ -32,7 +32,6 @@ From the 2026-10-13 phone walkthroughs (four testers playing real gym-goers), st
 - [ ] Swap list: when picking a new exercise, show the suggested first weight (from the one it replaces) next to "New to you".
 - [ ] Undo for more actions: clearing this week's checkmarks and turning a light week off could use the same "Undo" message instead of a confirm box.
 - [ ] Fitness Coach: when it adds a workout to Your plan, offer "Replace today's day instead" in its reply for people who wanted a swap, not an extra day.
-- [ ] Lifts tab: for smaller lifts (curls, raises), show the heaviest set instead of an estimated max, like "Your best lifts" now does.
 - [ ] Log form: a small "Warm-up" tick on a set, so warm-ups are marked for sure instead of guessed from the weight.
 - [ ] Editing a day: a short "Suggested for this day" list (3 or 4 exercises for muscles the day misses) above the full exercise list.
 
@@ -56,12 +55,14 @@ From the 2026-10-13 phone walkthroughs (four testers playing real gym-goers), st
 - [ ] Fitness Coach: when Gluten-free is on, the vegan note could leave seitan out instead of naming it with a "skip it" warning.
 - [ ] Up next card on the home page: when today's workout is in progress and other days are unfinished, a short "Finish older ones" hint in the In progress line.
 - [ ] Log tab: after "Not a workout" clears a day, briefly highlight the next unfinished day in the picker so it is clear what is left.
+- [ ] Lifts tab: a short "Next time" line under a smaller lift's heaviest set ("Try 27.5 lb × 10, or 25 lb × 11") so the 8-week aim turns into one clear step.
 
 ## Blocked
 
 (Nothing yet.)
 
 ## Done
+- [x] 2026-12-02: Lifts tab on My progress: smaller lifts (curls, raises, other lifts that aren't big compound lifts) now show the heaviest set ("25 lb × 10") and a real set to aim for in 8 weeks (a heavier weight at the same reps, or more reps first) instead of an estimated one-rep max. Their chart shows the heaviest set each session. Big lifts keep the estimated max.
 - [x] 2026-12-01: Log tab: when the unfinished sets are from several days, the unfinished line has a small day picker (date and set count) with "Not a workout", so a mistaken day can be cleared right there, with Undo.
 - [x] 2026-11-30: Log tab: the "logged in a workout you haven't finished yet" line now has a "Not a workout" button next to "Finish it now" (when those sets are all from one day). It clears them right there, with an Undo button in the message. When they span several days, the line points to the Overview note to clear them.
 - [x] 2026-11-29: Unfinished workouts note on My progress: each day now has a small "Not a workout" button that clears sets logged by mistake (only that day's unfinished sets; finished workouts are never touched), with an Undo button in the message that puts them back.

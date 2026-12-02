@@ -1728,6 +1728,17 @@ async function openPage(browser, file, viewport, hash = "") {
             const benchRow = bestRows.find((t) => /Bench press/.test(t)) || "";
             check(/25 lb × 10/.test(curlRow) && /\+5 lb/.test(curlRow) && /175 lb/.test(benchRow) && !/×/.test(benchRow), `Intermediate best lifts: estimated max for big lifts, heaviest set for small ones (${bestRows.map((t) => t.trim()).join(" | ")})`);
             check(/Big lifts show an estimated one-rep max/.test(await page.locator("#me-dash .dash-fine").textContent()), "the best lifts note explains the mix of maxes and heaviest sets");
+            // Lifts tab: smaller lifts show the heaviest set and a real next set, big lifts keep the estimated max
+            await page.click('[data-me-go="lifts"]');
+            await page.waitForTimeout(150);
+            const curlLift = (await page.locator("#lift-table tbody tr", { hasText: "Dumbbell curl" }).textContent()).replace(/\s+/g, " ");
+            const benchLift = (await page.locator("#lift-table tbody tr", { hasText: "Bench press" }).textContent()).replace(/\s+/g, " ");
+            check(/25 lb × 10\s*heaviest set/.test(curlLift) && /lb × \d+\s*(heavier, same reps|more reps first)/.test(curlLift) && !/max/.test(curlLift) && /lb max/.test(benchLift), `Lifts tab: heaviest set for a curl, estimated max for bench (${curlLift.slice(0, 90)} | ${benchLift.slice(0, 60)})`);
+            await page.click('[data-chart="Dumbbell curl"]');
+            check(/heaviest set/.test(await page.locator("#lift-chart-title").textContent()) && /25 lb × 10/.test(await page.locator("#lift-chart-note").textContent()) && await page.locator("#lift-chart .chart-dot").count() === 2, "the curl chart shows the heaviest set each session, not an estimated max");
+            await page.click('[data-chart="Bench press"]');
+            check(/estimated one-rep max/.test(await page.locator("#lift-chart-title").textContent()), "the bench chart still shows the estimated max");
+            await page.click('[data-me-go="overview"]').catch(() => {});
             await page.evaluate(() => {
                 const log = JSON.parse(localStorage.getItem("gu-log"));
                 delete log["Dumbbell curl"];
