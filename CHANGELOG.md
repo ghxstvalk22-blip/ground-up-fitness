@@ -2,6 +2,10 @@
 
 Newest changes first. Each daily update adds an entry here.
 
+## 2026-12-03
+
+- **One clear step for next time on smaller lifts.** On My progress → Lifts, exercises like curls and raises now show a "Next time" line under your heaviest set, for example "Next time: 27.5 × 10 or 25 × 11": either the next weight up for the same reps, or one more rep at the weight you used. The 8-week aim is still there; this turns it into the one thing to try at your next workout. Tapping **Chart** on that lift says the same in the note below the chart. Big lifts (squat, bench, deadlift) are unchanged. This was on the ideas list.
+
 ## 2026-12-02
 
 - **Real sets for smaller lifts on the Lifts tab.** On My progress → Lifts, exercises like curls and raises now show your heaviest set (for example "25 lb × 10") instead of an estimated one-rep max, which means little for a curl. The "In 8 weeks" column shows a real set to aim for: the next weight up at the same reps, or a few more reps first if it's too early for a heavier weight. Tapping **Chart** on one of these shows your heaviest set each session. Big lifts like squat, bench and deadlift still show the estimated max. This matches what "Your best lifts" on the Overview tab already does, and was on the ideas list.

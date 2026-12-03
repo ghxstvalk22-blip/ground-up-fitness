@@ -9220,6 +9220,8 @@ function setupDashboard() {
                     next = cand;
                 }
                 heavy = { w, r: hs.r, later: next > w ? { w: next, r: hs.r } : { w, r: Math.max(hs.r, Math.min(hs.r + 6, repsAt(laterMax, w))) } };
+                // One clear step for next time: the next weight up at the same reps, or one more rep at this weight (up to 20)
+                heavy.step = { w: roundWeight(w + weightStep(name, u, w), u, name), r: hs.r, more: hs.r < 20 ? hs.r + 1 : 0 };
             }
         }
         return { entries, proj, last, lastSets, top, nowMax, laterMax, nowReps: repsAt(nowMax, top), laterReps: repsAt(laterMax, top), heavy };
@@ -9245,7 +9247,7 @@ function setupDashboard() {
             const x = liftSummary(n, profile);
             const lastText = x.lastSets.map((s) => (s.w ? `${trimNum(s.w)}×${s.r}` : `${s.r}`)).join(", ");
             const strength = x.heavy
-                ? [`<span class="lift-heavy">${trimNum(x.heavy.w)} ${u} × ${x.heavy.r}</span><small>heaviest set</small>`, `${trimNum(x.heavy.later.w)} ${u} × ${x.heavy.later.r}<small>${x.heavy.later.w > x.heavy.w ? "heavier, same reps" : "more reps first"}</small>`]
+                ? [`<span class="lift-heavy">${trimNum(x.heavy.w)} ${u} × ${x.heavy.r}</span><small>heaviest set</small><small class="lift-step">Next time: ${trimNum(x.heavy.step.w)} × ${x.heavy.step.r}${x.heavy.step.more ? ` or ${trimNum(x.heavy.w)} × ${x.heavy.step.more}` : ""}</small>`, `${trimNum(x.heavy.later.w)} ${u} × ${x.heavy.later.r}<small>${x.heavy.later.w > x.heavy.w ? "heavier, same reps" : "more reps first"}</small>`]
                 : [`${liftNum(x.nowMax, u)} ${u} max`, `${liftNum(x.laterMax, u)} ${u} max`];
             const endurance = x.top ? [`${x.nowReps} reps @ ${trimNum(x.top)}`, `${x.laterReps} reps @ ${trimNum(x.top)}`] : ["Bodyweight", "Bodyweight"];
             let cells = mode === "strength" ? strength : mode === "endurance" ? endurance
@@ -9292,7 +9294,7 @@ function setupDashboard() {
             const prj = x.proj.projection.map((p) => ({ date: p.date, value: Math.max(x.heavy.w, at(p.value)) }));
             $("lift-chart-title").textContent = `${name}: heaviest set (${u})`;
             drawTrendChart(svg, pts.length ? pts : [{ date: parseIso(x.last.date), value: x.heavy.w }], prj, { unit: u });
-            $("lift-chart-note").textContent = `Your heaviest set is ${trimNum(x.heavy.w)} ${u} × ${x.heavy.r}. On your current trend, aim for ${trimNum(x.heavy.later.w)} ${u} × ${x.heavy.later.r} by ${shortDate(prj[prj.length - 1].date)}${x.heavy.later.w > x.heavy.w ? "" : ": add reps first, then move up a weight"}. Smaller lifts like this show real sets instead of an estimated max, which means little for a curl or a raise. A projection, not a promise.`;
+            $("lift-chart-note").textContent = `Your heaviest set is ${trimNum(x.heavy.w)} ${u} × ${x.heavy.r}. Next time, try ${trimNum(x.heavy.step.w)} ${u} × ${x.heavy.step.r}${x.heavy.step.more ? `, or ${trimNum(x.heavy.w)} ${u} × ${x.heavy.step.more}` : ""}, with good form. On your current trend, aim for ${trimNum(x.heavy.later.w)} ${u} × ${x.heavy.later.r} by ${shortDate(prj[prj.length - 1].date)}${x.heavy.later.w > x.heavy.w ? "" : ": add reps first, then move up a weight"}. Smaller lifts like this show real sets instead of an estimated max, which means little for a curl or a raise. A projection, not a promise.`;
         } else {
             $("lift-chart-title").textContent = `${name}: estimated one-rep max (${u})`;
             drawTrendChart(svg, x.proj.points, x.proj.projection, { unit: u });

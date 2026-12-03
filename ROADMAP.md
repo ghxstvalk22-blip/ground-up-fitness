@@ -55,13 +55,15 @@ From the 2026-10-13 phone walkthroughs (four testers playing real gym-goers), st
 - [ ] Fitness Coach: when Gluten-free is on, the vegan note could leave seitan out instead of naming it with a "skip it" warning.
 - [ ] Up next card on the home page: when today's workout is in progress and other days are unfinished, a short "Finish older ones" hint in the In progress line.
 - [ ] Log tab: after "Not a workout" clears a day, briefly highlight the next unfinished day in the picker so it is clear what is left.
-- [ ] Lifts tab: a short "Next time" line under a smaller lift's heaviest set ("Try 27.5 lb × 10, or 25 lb × 11") so the 8-week aim turns into one clear step.
+- [ ] Lifts tab: a "Next time" step for big lifts too (the weight and reps from the plan's next target), so every row has one clear thing to try.
+- [ ] Log form: show the Lifts tab's "Next time" step as the hint on a smaller lift's first set.
 
 ## Blocked
 
 (Nothing yet.)
 
 ## Done
+- [x] 2026-12-03: Lifts tab: smaller lifts (curls, raises) now show a "Next time" line under the heaviest set ("Next time: 27.5 × 10 or 25 × 11"): the next weight up at the same reps, or one more rep at the same weight. The chart note says it too.
 - [x] 2026-12-02: Lifts tab on My progress: smaller lifts (curls, raises, other lifts that aren't big compound lifts) now show the heaviest set ("25 lb × 10") and a real set to aim for in 8 weeks (a heavier weight at the same reps, or more reps first) instead of an estimated one-rep max. Their chart shows the heaviest set each session. Big lifts keep the estimated max.
 - [x] 2026-12-01: Log tab: when the unfinished sets are from several days, the unfinished line has a small day picker (date and set count) with "Not a workout", so a mistaken day can be cleared right there, with Undo.
 - [x] 2026-11-30: Log tab: the "logged in a workout you haven't finished yet" line now has a "Not a workout" button next to "Finish it now" (when those sets are all from one day). It clears them right there, with an Undo button in the message. When they span several days, the line points to the Overview note to clear them.
