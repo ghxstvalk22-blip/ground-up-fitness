@@ -2,6 +2,10 @@
 
 Newest changes first. Each daily update adds an entry here.
 
+## 2026-12-04
+
+- **One clear step for next time on big lifts too.** On My progress → Lifts, big lifts like squat, bench press and deadlift now show a "Next time" line under the estimated max, for example "Next time: 3 × 6 at 145 lb". It's the same target your plan shows when you log that exercise, so the two never disagree: go up when you hit every rep, stay when you're still building, or drop a little after two tough sessions. Tapping **Chart** on the lift explains it in a sentence below the chart. Together with yesterday's change, every lift on the tab now has one thing to try at your next workout. This was on the ideas list.
+
 ## 2026-12-03
 
 - **One clear step for next time on smaller lifts.** On My progress → Lifts, exercises like curls and raises now show a "Next time" line under your heaviest set, for example "Next time: 27.5 × 10 or 25 × 11": either the next weight up for the same reps, or one more rep at the weight you used. The 8-week aim is still there; this turns it into the one thing to try at your next workout. Tapping **Chart** on that lift says the same in the note below the chart. Big lifts (squat, bench, deadlift) are unchanged. This was on the ideas list.

@@ -9224,7 +9224,17 @@ function setupDashboard() {
                 heavy.step = { w: roundWeight(w + weightStep(name, u, w), u, name), r: hs.r, more: hs.r < 20 ? hs.r + 1 : 0 };
             }
         }
-        return { entries, proj, last, lastSets, top, nowMax, laterMax, nowReps: repsAt(nowMax, top), laterReps: repsAt(laterMax, top), heavy };
+        // Big lifts: the plan's own next target (same rules as the log form), so every row has one clear step
+        let step = null;
+        if (top > 0 && BIG_LIFT.test(name)) {
+            const real = entries.filter((en) => !(en.plan && en.plan.easy));
+            const ref = real[real.length - 1] || last;
+            const reps = ref.sets.map((st) => Number(st.r) || 0).filter((r) => r > 0);
+            const p = ref.plan || (reps.length ? { sets: ref.sets.length, low: Math.max(...reps), high: Math.max(...reps) } : null);
+            const t = p ? nextTarget(name, `${p.sets} × ${p.low === p.high ? p.high : `${p.low}–${p.high}`}`, profile.unit) : null;
+            if (t && t.weight > 0 && t.reps && !t.first) step = { w: t.weight, r: t.reps, sets: p.sets, up: Boolean(t.up), each: Boolean(t.each), text: t.text };
+        }
+        return { entries, proj, last, lastSets, top, nowMax, laterMax, nowReps: repsAt(nowMax, top), laterReps: repsAt(laterMax, top), heavy, step };
     }
 
     function renderLifts(profile, mode) {
@@ -9253,6 +9263,8 @@ function setupDashboard() {
             let cells = mode === "strength" ? strength : mode === "endurance" ? endurance
                 : x.heavy ? strength
                 : [`${strength[0]}<small>${endurance[0]}</small>`, `${strength[1]}<small>${endurance[1]}</small>`];
+            // Big lifts: the plan's next target under "Now" (not in reps-only view)
+            if (x.step && mode !== "endurance") cells[0] += `<small class="lift-step">Next time: ${x.step.sets} × ${x.step.r}${x.step.up ? "+" : ""} at ${trimNum(x.step.w)} ${u}${x.step.each ? " each" : ""}</small>`;
             // Bodyweight moves: no max to estimate, so show reps
             if (!x.top || !Number.isFinite(x.nowMax)) cells = [`${Math.max(...x.lastSets.map((st) => st.r))} reps<small>best set last time</small>`, `More reps<small>then the harder version</small>`];
             return `<tr${n === selected ? ' class="is-selected"' : ""}>
@@ -9298,7 +9310,7 @@ function setupDashboard() {
         } else {
             $("lift-chart-title").textContent = `${name}: estimated one-rep max (${u})`;
             drawTrendChart(svg, x.proj.points, x.proj.projection, { unit: u });
-            $("lift-chart-note").textContent = `Estimated max about ${fmt(x.nowMax)} ${u} now; about ${fmt(x.laterMax)} ${u} by ${shortDate(x.proj.projection[x.proj.projection.length - 1].date)} at roughly ${(x.proj.rate * 100).toFixed(1)}% a week, based on ${x.entries.length} session${x.entries.length === 1 ? "" : "s"}.${x.proj.bestIndex < x.entries.length - 1 ? ` "Now" uses your best session of the last 3 weeks (${shortDate(x.proj.points[x.proj.bestIndex].date)}), so a lighter day doesn't pull it down.` : ""} A projection, not a promise: progress slows as you get stronger.${store.get(PROFILE_KEY) && store.get(PROFILE_KEY).experience ? "" : " Tip: set your experience under Make it yours on the Programs page for a more accurate estimate."}`;
+            $("lift-chart-note").textContent = `Estimated max about ${fmt(x.nowMax)} ${u} now; about ${fmt(x.laterMax)} ${u} by ${shortDate(x.proj.projection[x.proj.projection.length - 1].date)} at roughly ${(x.proj.rate * 100).toFixed(1)}% a week, based on ${x.entries.length} session${x.entries.length === 1 ? "" : "s"}.${x.step ? ` Next time: ${x.step.text}` : ""}${x.proj.bestIndex < x.entries.length - 1 ? ` "Now" uses your best session of the last 3 weeks (${shortDate(x.proj.points[x.proj.bestIndex].date)}), so a lighter day doesn't pull it down.` : ""} A projection, not a promise: progress slows as you get stronger.${store.get(PROFILE_KEY) && store.get(PROFILE_KEY).experience ? "" : " Tip: set your experience under Make it yours on the Programs page for a more accurate estimate."}`;
         }
     }
 

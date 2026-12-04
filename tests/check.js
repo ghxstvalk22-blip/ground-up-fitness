@@ -1734,11 +1734,19 @@ async function openPage(browser, file, viewport, hash = "") {
             const curlLift = (await page.locator("#lift-table tbody tr", { hasText: "Dumbbell curl" }).textContent()).replace(/\s+/g, " ");
             const benchLift = (await page.locator("#lift-table tbody tr", { hasText: "Bench press" }).textContent()).replace(/\s+/g, " ");
             check(/25 lb × 10\s*heaviest set/.test(curlLift) && /lb × \d+\s*(heavier, same reps|more reps first)/.test(curlLift) && !/max/.test(curlLift) && /lb max/.test(benchLift), `Lifts tab: heaviest set for a curl, estimated max for bench (${curlLift.slice(0, 90)} | ${benchLift.slice(0, 60)})`);
-            check(/Next time: 27\.5 × 10 or 25 × 11/.test(curlLift) && !/Next time/.test(benchLift), `Lifts tab: a smaller lift gets one clear "Next time" step, big lifts don't (${curlLift.slice(0, 120)})`);
+            check(/Next time: 27\.5 × 10 or 25 × 11/.test(curlLift), `Lifts tab: a smaller lift gets one clear "Next time" step (${curlLift.slice(0, 120)})`);
+            check(/lb max.*Next time: 3 × 6 at 145 lb/.test(benchLift), `Lifts tab: a big lift gets the plan's next target as its "Next time" step (${benchLift.slice(0, 120)})`);
             await page.click('[data-chart="Dumbbell curl"]');
             check(/heaviest set/.test(await page.locator("#lift-chart-title").textContent()) && /25 lb × 10\. Next time, try 27\.5 lb × 10, or 25 lb × 11/.test(await page.locator("#lift-chart-note").textContent()) && await page.locator("#lift-chart .chart-dot").count() === 2, "the curl chart shows the heaviest set each session, not an estimated max");
             await page.click('[data-chart="Bench press"]');
             check(/estimated one-rep max/.test(await page.locator("#lift-chart-title").textContent()), "the bench chart still shows the estimated max");
+            check(/Next time: Stay at 145 lb/.test(await page.locator("#lift-chart-note").textContent()), "the bench chart note gives the same next target as the log form");
+            await page.evaluate(() => document.querySelector('input[name="trainfor"][value="endurance"]').click());
+            await page.waitForTimeout(100);
+            const benchEnd = (await page.locator("#lift-table tbody tr", { hasText: "Bench press" }).textContent()).replace(/\s+/g, " ");
+            check(!/Next time/.test(benchEnd) && /reps @/.test(benchEnd), `the reps-only view leaves the next target out (${benchEnd.slice(0, 80)})`);
+            await page.evaluate(() => document.querySelector('input[name="trainfor"][value="both"]').click());
+            await page.waitForTimeout(100);
             await page.click('[data-me-go="overview"]').catch(() => {});
             await page.evaluate(() => {
                 const log = JSON.parse(localStorage.getItem("gu-log"));
