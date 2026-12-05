@@ -2,6 +2,10 @@
 
 Newest changes first. Each daily update adds an entry here.
 
+## 2026-12-05
+
+- **Beat your best, right where you log.** When you open **Log sets** for a smaller lift like a curl or a raise, and today's weight is the heaviest you've done, a short line at the top of the form now says what would beat it on your first set, for example "Beat your best on set 1: 27.5 × 10 or 25 × 11" (the next weight up for the same reps, or one more rep at the weight you used). It's the same "Next time" step shown on My progress → Lifts, so you no longer have to switch pages mid-workout to remember it. It stays hidden when your plan already moves the weight up, during light or recover weeks, and for big lifts like squat and bench (those already get a target from the plan). This was on the ideas list.
+
 ## 2026-12-04
 
 - **One clear step for next time on big lifts too.** On My progress → Lifts, big lifts like squat, bench press and deadlift now show a "Next time" line under the estimated max, for example "Next time: 3 × 6 at 145 lb". It's the same target your plan shows when you log that exercise, so the two never disagree: go up when you hit every rep, stay when you're still building, or drop a little after two tough sessions. Tapping **Chart** on the lift explains it in a sentence below the chart. Together with yesterday's change, every lift on the tab now has one thing to try at your next workout. This was on the ideas list.

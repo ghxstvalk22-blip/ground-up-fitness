@@ -2452,6 +2452,24 @@ function heaviestSet(entry, unit) {
     return top;
 }
 
+// Smaller lifts (curls, raises): one clear step past a set, the next weight up at the same reps or one more rep
+// at this weight (up to 20). Shared by the Lifts tab and the log form, so both say the same thing.
+function smallLiftStep(name, unit, w, r) {
+    return { w: roundWeight(w + weightStep(name, unit, w), unit, name), r, more: r < 20 ? r + 1 : 0 };
+}
+// The heaviest set to beat on a smaller lift, from finished workouts (the best session of the last 3 weeks,
+// like the Lifts tab, so one light day doesn't lower it), with its next step. Null for big lifts and bodyweight moves.
+function smallLiftBest(name, unit) {
+    if (BIG_LIFT.test(name)) return null;
+    const entries = finishedLog()[name];
+    if (!entries || !entries.length) return null;
+    const proj = projectLift(name, unit, "new", 8, entries);
+    const hs = heaviestSet(entries[proj ? proj.bestIndex : entries.length - 1] || entries[entries.length - 1], unit);
+    if (!hs) return null;
+    const w = roundWeight(hs.w, unit, name);
+    return w > 0 ? { w, r: hs.r, step: smallLiftStep(name, unit, w, hs.r) } : null;
+}
+
 // Weight jumps: bigger for leg compounds, smaller for everything else
 function weightStep(name, unit, current = Infinity, big = false) {
     const legCompound = muscleGroup(name) === "legs" && !/curl|extension|bridge|calf|raise|kickback|abduction/i.test(name);
@@ -3187,10 +3205,15 @@ function setupPrograms() {
                 <label><span class="visually-hidden">Set ${i + 1} reps</span><input type="number" inputmode="numeric" min="0" step="1" name="r" placeholder="${reps}"><span class="log-unit">reps</span></label>
                 <button type="button" class="log-set-done" data-set-done aria-label="Set ${i + 1} done${reps ? `: ${reps} reps` : ""}, start rest"><span aria-hidden="true">&#10003;</span></button>
             </div>`).join("");
+        // Smaller lifts: when today's weight is your heaviest set, set 1 is the one to beat (same step as the Lifts tab)
+        const best = target && !target.first && target.weight > 0 ? smallLiftBest(x.name, unit) : null;
+        const beat = best && best.w === target.weight
+            ? `<p class="log-beat"><strong>Beat your best on set 1:</strong> ${trimNum(best.step.w)} × ${best.step.r}${best.step.more ? ` or ${trimNum(best.w)} × ${best.step.more}` : ""}. Your heaviest set so far is ${trimNum(best.w)} ${unit}${each ? " each" : ""} × ${best.r}. Go for it only while your form stays solid.</p>`
+            : "";
         return `
             <form class="log-form" id="log-${key}" data-exercise="${escapeHtml(x.name)}" data-plan="${dose.sets || 0}|${dose.low || 0}|${dose.high || dose.low || 0}" hidden novalidate>
                 <div class="log-date"><label>Date <input type="date" name="date" value="${isoDate(new Date())}" max="${isoDate(new Date())}"></label></div>
-                ${rows}
+                ${beat}${rows}
                 <p class="log-help">Tap <strong>&#10003;</strong> after each set: it fills in the target reps (change them if you did fewer) and starts your rest. ${each ? "Weight is for one dumbbell. " : ""}Change set 1's weight and the rest follow.</p>
                 <div class="log-buttons">
                     <button type="submit" class="btn btn-primary btn-compact">Save sets</button>
@@ -9221,7 +9244,7 @@ function setupDashboard() {
                 }
                 heavy = { w, r: hs.r, later: next > w ? { w: next, r: hs.r } : { w, r: Math.max(hs.r, Math.min(hs.r + 6, repsAt(laterMax, w))) } };
                 // One clear step for next time: the next weight up at the same reps, or one more rep at this weight (up to 20)
-                heavy.step = { w: roundWeight(w + weightStep(name, u, w), u, name), r: hs.r, more: hs.r < 20 ? hs.r + 1 : 0 };
+                heavy.step = smallLiftStep(name, u, w, hs.r);
             }
         }
         // Big lifts: the plan's own next target (same rules as the log form), so every row has one clear step

@@ -56,13 +56,15 @@ From the 2026-10-13 phone walkthroughs (four testers playing real gym-goers), st
 - [ ] Up next card on the home page: when today's workout is in progress and other days are unfinished, a short "Finish older ones" hint in the In progress line.
 - [ ] Log tab: after "Not a workout" clears a day, briefly highlight the next unfinished day in the picker so it is clear what is left.
 - [ ] Lifts tab: a small "Plan says" note when the big-lift "Next time" target is to stay or drop, so it's clear why the weight didn't go up.
-- [ ] Log form: show the Lifts tab's "Next time" step as the hint on a smaller lift's first set.
+- [ ] Log form: a small "Use it" button on the beat-your-best line that puts the heavier weight in set 1 only (without changing the other sets).
+- [ ] Lifts tab: mark a smaller lift's row with a small "New best" tag for a few days after the heaviest set goes up.
 
 ## Blocked
 
 (Nothing yet.)
 
 ## Done
+- [x] 2026-12-05: Log form: smaller lifts (curls, raises) show a "Beat your best on set 1" line when today's weight is your heaviest so far ("27.5 × 10 or 25 × 11"), the same step as the Lifts tab's "Next time". Hidden when the plan already moves the weight up, on light or recover weeks, and for big lifts.
 - [x] 2026-12-04: Lifts tab: big lifts (squat, bench, deadlift and the like) now show a "Next time" line under the estimated max ("Next time: 3 × 6 at 145 lb"), using the same target your plan's log form gives. The chart note says it in words ("Stay at 145 lb and try to get 6 reps on every set"). Every row now has one clear thing to try.
 - [x] 2026-12-03: Lifts tab: smaller lifts (curls, raises) now show a "Next time" line under the heaviest set ("Next time: 27.5 × 10 or 25 × 11"): the next weight up at the same reps, or one more rep at the same weight. The chart note says it too.
 - [x] 2026-12-02: Lifts tab on My progress: smaller lifts (curls, raises, other lifts that aren't big compound lifts) now show the heaviest set ("25 lb × 10") and a real set to aim for in 8 weeks (a heavier weight at the same reps, or more reps first) instead of an estimated one-rep max. Their chart shows the heaviest set each session. Big lifts keep the estimated max.

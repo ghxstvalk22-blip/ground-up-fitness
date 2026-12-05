@@ -1873,6 +1873,35 @@ async function openPage(browser, file, viewport, hash = "") {
             await page.close();
         }
 
+        // Log form: a smaller lift's heaviest set is the one to beat on set 1 (same step as the Lifts tab)
+        {
+            const { page, errors } = await openPage(browser, "index.html", viewport);
+            const setup = async (sets) => {
+                await page.evaluate((sets) => {
+                    localStorage.clear();
+                    localStorage.setItem("gu-profile", JSON.stringify({ bodyweight: 150, sex: "female", unit: "lb" }));
+                    localStorage.setItem("gu-custom", JSON.stringify({ days: [{ title: "Arms", items: [{ n: "Dumbbell curl", d: "3 × 10–12", rest: "60 s" }] }] }));
+                    localStorage.setItem("gu-last-plan", JSON.stringify({ goal: "custom", days: 1 }));
+                    const d = new Date(); d.setDate(d.getDate() - 3);
+                    const date = d.toISOString().slice(0, 10);
+                    localStorage.setItem("gu-log", JSON.stringify({ "Dumbbell curl": [{ date, unit: "lb", sets }] }));
+                    localStorage.setItem("gu-sessions", JSON.stringify([{ date, names: ["Dumbbell curl"] }]));
+                }, sets);
+                await page.goto(url("programs.html", "#program-custom-1"), { waitUntil: "load" });
+                await page.waitForTimeout(400);
+            };
+            await setup([{ w: 25, r: 10 }, { w: 25, r: 10 }, { w: 25, r: 10 }]);
+            const row = page.locator(".ex-row", { hasText: "Dumbbell curl" }).first();
+            await row.locator("[data-log]").click();
+            const beat = (await row.locator(".log-beat").textContent().catch(() => "")).replace(/\s+/g, " ");
+            check(/Beat your best on set 1: 27\.5 × 10 or 25 × 11/.test(beat) && /25 lb each × 10/.test(beat) && await row.locator(".log-beat").isVisible(), `a smaller lift's log form shows the step to beat your heaviest set (${beat.slice(0, 120)})`);
+            await setup([{ w: 25, r: 12 }, { w: 25, r: 12 }, { w: 25, r: 12 }]);
+            check(await page.locator(".ex-row", { hasText: "Dumbbell curl" }).first().locator(".log-beat").count() === 0, "no beat-your-best line when the plan already moves the weight up");
+            await page.evaluate(() => localStorage.clear());
+            check(errors.length === 0, `no script errors ${errors.length ? JSON.stringify(errors) : ""}`);
+            await page.close();
+        }
+
         // Tailor it to you: goal, time, known lifts, and moves to skip change the plans
         {
             const { page, errors } = await openPage(browser, "index.html", viewport);
