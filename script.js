@@ -2670,7 +2670,7 @@ function nextTargetCore(name, dose, unit, from = "") {
     const allTop = judged.length >= was.sets && judged.every((s) => s.r >= was.high);
     const anyLow = judged.some((s) => s.r < was.low);
     if (last !== newest && top > 0 && !allTop) {
-        return { weight: top, reps: d.high, lastText, text: `Back to ${trimNum(top)} ${unit} after the lighter week. Aim for ${d.low}–${d.high} reps on every set.` };
+        return { weight: top, reps: d.high, lastText, why: "back to your normal weight after the lighter week", text: `Back to ${trimNum(top)} ${unit} after the lighter week. Aim for ${d.low}–${d.high} reps on every set.` };
     }
 
     if (top === 0) {
@@ -2679,11 +2679,11 @@ function nextTargetCore(name, dose, unit, from = "") {
     // Fewer sets than planned last time: get all the sets in before adding weight
     if (done < was.sets) {
         const warm = sets.length > done ? " (lighter warm-up sets don't count)" : "";
-        return { weight: top, reps: d.high, lastText, setsDone: done, text: `Stay at ${trimNum(top)} ${unit}. Last time you did ${done} of ${was.sets} sets${warm}; get all ${d.sets} in, then the weight goes up.` };
+        return { weight: top, reps: d.high, lastText, setsDone: done, why: `stay until all ${d.sets} sets are done, then it goes up`, text: `Stay at ${trimNum(top)} ${unit}. Last time you did ${done} of ${was.sets} sets${warm}; get all ${d.sets} in, then the weight goes up.` };
     }
     // All the sets done, but some of them lighter: do them all at this weight first
     if (working.length < was.sets) {
-        return { weight: top, reps: d.high, lastText, setsDone: working.length, text: `Stay at ${trimNum(top)} ${unit}. Last time ${working.length} of ${was.sets} sets were at ${trimNum(top)} ${unit}; do all ${d.sets} at it, then the weight goes up.` };
+        return { weight: top, reps: d.high, lastText, setsDone: working.length, why: `stay until all ${d.sets} sets are at this weight, then it goes up`, text: `Stay at ${trimNum(top)} ${unit}. Last time ${working.length} of ${was.sets} sets were at ${trimNum(top)} ${unit}; do all ${d.sets} at it, then the weight goes up.` };
     }
     if (allTop) {
         // Beat the top of the range by 2 or more on every set (the "2-for-2" idea): a bigger jump
@@ -2699,11 +2699,11 @@ function nextTargetCore(name, dose, unit, from = "") {
         const prevLow = prev && prev.sets.some((s) => roundWeight(toUnit(s.w, prev.unit, unit), unit) === top && s.r < (prev.plan || d).low);
         if (prevLow) {
             const w = loadableDrop(name, unit, top);
-            return { weight: w, reps: d.high, lastText, text: `Two tough sessions in a row. Drop to ${trimNum(w)} ${unit} and build back up. That's normal.` };
+            return { weight: w, reps: d.high, lastText, drop: true, why: "two tough sessions in a row, so drop a little and build back up", text: `Two tough sessions in a row. Drop to ${trimNum(w)} ${unit} and build back up. That's normal.` };
         }
-        return { weight: top, reps: d.low, lastText, text: `Stay at ${trimNum(top)} ${unit} and try to get ${was.low} reps on every set.` };
+        return { weight: top, reps: d.low, lastText, why: `stay until you get ${was.low} reps on every set`, text: `Stay at ${trimNum(top)} ${unit} and try to get ${was.low} reps on every set.` };
     }
-    return { weight: top, reps: d.high, lastText, text: `Stay at ${trimNum(top)} ${unit}. Aim for one more rep on your hardest set.` };
+    return { weight: top, reps: d.high, lastText, why: `stay and add a rep until every set hits ${was.high}, then it goes up`, text: `Stay at ${trimNum(top)} ${unit}. Aim for one more rep on your hardest set.` };
 }
 
 /* ---------- Cardio log ----------
@@ -9255,7 +9255,7 @@ function setupDashboard() {
             const reps = ref.sets.map((st) => Number(st.r) || 0).filter((r) => r > 0);
             const p = ref.plan || (reps.length ? { sets: ref.sets.length, low: Math.max(...reps), high: Math.max(...reps) } : null);
             const t = p ? nextTarget(name, `${p.sets} × ${p.low === p.high ? p.high : `${p.low}–${p.high}`}`, profile.unit) : null;
-            if (t && t.weight > 0 && t.reps && !t.first) step = { w: t.weight, r: t.reps, sets: p.sets, up: Boolean(t.up), each: Boolean(t.each), text: t.text };
+            if (t && t.weight > 0 && t.reps && !t.first) step = { w: t.weight, r: t.reps, sets: p.sets, up: Boolean(t.up), each: Boolean(t.each), text: t.text, why: t.up ? "" : t.why || "", drop: Boolean(t.drop) };
         }
         return { entries, proj, last, lastSets, top, nowMax, laterMax, nowReps: repsAt(nowMax, top), laterReps: repsAt(laterMax, top), heavy, step };
     }
@@ -9287,7 +9287,7 @@ function setupDashboard() {
                 : x.heavy ? strength
                 : [`${strength[0]}<small>${endurance[0]}</small>`, `${strength[1]}<small>${endurance[1]}</small>`];
             // Big lifts: the plan's next target under "Now" (not in reps-only view)
-            if (x.step && mode !== "endurance") cells[0] += `<small class="lift-step">Next time: ${x.step.sets} × ${x.step.r}${x.step.up ? "+" : ""} at ${trimNum(x.step.w)} ${u}${x.step.each ? " each" : ""}</small>`;
+            if (x.step && mode !== "endurance") cells[0] += `<small class="lift-step">Next time: ${x.step.sets} × ${x.step.r}${x.step.up ? "+" : ""} at ${trimNum(x.step.w)} ${u}${x.step.each ? " each" : ""}</small>${x.step.why ? `<small class="lift-why${x.step.drop ? " is-drop" : ""}">Plan says: ${escapeHtml(x.step.why)}</small>` : ""}`;
             // Bodyweight moves: no max to estimate, so show reps
             if (!x.top || !Number.isFinite(x.nowMax)) cells = [`${Math.max(...x.lastSets.map((st) => st.r))} reps<small>best set last time</small>`, `More reps<small>then the harder version</small>`];
             return `<tr${n === selected ? ' class="is-selected"' : ""}>

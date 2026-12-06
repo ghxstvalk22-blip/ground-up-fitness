@@ -2536,6 +2536,7 @@ a.week-light-btn { display: inline-flex; align-items: center; text-decoration: n
 .lift-table tbody th { font-weight: 700; }
 .lift-table small { display: block; color: var(--muted); font-size: 0.8rem; white-space: nowrap; }
 .lift-table .lift-step { color: var(--ink); font-weight: 600; white-space: normal; margin-top: 2px; }
+.lift-table .lift-why { white-space: normal; font-size: 0.78rem; line-height: 1.35; max-width: 26ch; margin-top: 2px; }
 .lift-table td { white-space: nowrap; }
 .lift-table .is-next { font-weight: 700; color: var(--accent); }
 .lift-table tr.is-selected { box-shadow: inset 4px 0 0 var(--volt); }

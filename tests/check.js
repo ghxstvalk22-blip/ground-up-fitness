@@ -1736,6 +1736,8 @@ async function openPage(browser, file, viewport, hash = "") {
             check(/25 lb × 10\s*heaviest set/.test(curlLift) && /lb × \d+\s*(heavier, same reps|more reps first)/.test(curlLift) && !/max/.test(curlLift) && /lb max/.test(benchLift), `Lifts tab: heaviest set for a curl, estimated max for bench (${curlLift.slice(0, 90)} | ${benchLift.slice(0, 60)})`);
             check(/Next time: 27\.5 × 10 or 25 × 11/.test(curlLift), `Lifts tab: a smaller lift gets one clear "Next time" step (${curlLift.slice(0, 120)})`);
             check(/lb max.*Next time: 3 × 6 at 145 lb/.test(benchLift), `Lifts tab: a big lift gets the plan's next target as its "Next time" step (${benchLift.slice(0, 120)})`);
+            check(/Next time: 3 × 6 at 145 lb\s*Plan says: stay/.test(benchLift) && !/Plan says/.test(curlLift), `Lifts tab: a "Plan says" note explains why a big lift's target stays the same (${benchLift.slice(0, 160)})`);
+            check(await page.locator("#lift-table .lift-why").count() === 1, "only big lifts whose target stays or drops get a Plan says note");
             await page.click('[data-chart="Dumbbell curl"]');
             check(/heaviest set/.test(await page.locator("#lift-chart-title").textContent()) && /25 lb × 10\. Next time, try 27\.5 lb × 10, or 25 lb × 11/.test(await page.locator("#lift-chart-note").textContent()) && await page.locator("#lift-chart .chart-dot").count() === 2, "the curl chart shows the heaviest set each session, not an estimated max");
             await page.click('[data-chart="Bench press"]');

@@ -2,6 +2,10 @@
 
 Newest changes first. Each daily update adds an entry here.
 
+## 2026-12-06
+
+- **Why the weight didn't go up.** On My progress → Lifts, big lifts like squat, bench press and deadlift show a "Next time" target. When that target stays at the same weight or drops a little, a short "Plan says" line now explains why, right under it, for example "Plan says: stay until you get 6 reps on every set" or "Plan says: two tough sessions in a row, so drop a little and build back up". When the weight goes up, nothing extra shows. Why: a target that doesn't move can look like a mistake; now it's clear it's on purpose and what gets it moving again. This was on the ideas list.
+
 ## 2026-12-05
 
 - **Beat your best, right where you log.** When you open **Log sets** for a smaller lift like a curl or a raise, and today's weight is the heaviest you've done, a short line at the top of the form now says what would beat it on your first set, for example "Beat your best on set 1: 27.5 × 10 or 25 × 11" (the next weight up for the same reps, or one more rep at the weight you used). It's the same "Next time" step shown on My progress → Lifts, so you no longer have to switch pages mid-workout to remember it. It stays hidden when your plan already moves the weight up, during light or recover weeks, and for big lifts like squat and bench (those already get a target from the plan). This was on the ideas list.
