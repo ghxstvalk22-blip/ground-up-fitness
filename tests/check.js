@@ -1899,6 +1899,21 @@ async function openPage(browser, file, viewport, hash = "") {
             check(/Beat your best on set 1: 27\.5 × 10 or 25 × 11/.test(beat) && /25 lb each × 10/.test(beat) && await row.locator(".log-beat").isVisible(), `a smaller lift's log form shows the step to beat your heaviest set (${beat.slice(0, 120)})`);
             await setup([{ w: 25, r: 12 }, { w: 25, r: 12 }, { w: 25, r: 12 }]);
             check(await page.locator(".ex-row", { hasText: "Dumbbell curl" }).first().locator(".log-beat").count() === 0, "no beat-your-best line when the plan already moves the weight up");
+            // Big lifts: when the target stays, the log form says why (same "Plan says" note as the Lifts tab)
+            check(await row.locator(".log-why").count() === 0, "a smaller lift's log form has no Plan says note");
+            await page.evaluate(() => {
+                localStorage.setItem("gu-custom", JSON.stringify({ days: [{ title: "Push", items: [{ n: "Bench press", d: "3 × 6", rest: "2 min" }] }] }));
+                const d = new Date(); d.setDate(d.getDate() - 3);
+                const date = d.toISOString().slice(0, 10);
+                localStorage.setItem("gu-log", JSON.stringify({ "Bench press": [{ date, unit: "lb", sets: [{ w: 145, r: 6 }, { w: 145, r: 6 }, { w: 145, r: 5 }], plan: { sets: 3, low: 6, high: 6 } }] }));
+                localStorage.setItem("gu-sessions", JSON.stringify([{ date, names: ["Bench press"] }]));
+            });
+            await page.reload({ waitUntil: "load" });
+            await page.waitForTimeout(400);
+            const benchRow = page.locator(".ex-row", { hasText: "Bench press" }).first();
+            await benchRow.locator("[data-log]").click();
+            const why = (await benchRow.locator(".log-why").textContent().catch(() => "")).replace(/\s+/g, " ");
+            check(/^Plan says: stay until you get 6 reps on every set\.$/.test(why.trim()) && await benchRow.locator(".log-why").isVisible() && await benchRow.locator(".log-beat:not(.log-why)").count() === 0, `a big lift's log form says why its target stays (${why.slice(0, 100)})`);
             await page.evaluate(() => localStorage.clear());
             check(errors.length === 0, `no script errors ${errors.length ? JSON.stringify(errors) : ""}`);
             await page.close();

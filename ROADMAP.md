@@ -55,7 +55,7 @@ From the 2026-10-13 phone walkthroughs (four testers playing real gym-goers), st
 - [ ] Fitness Coach: when Gluten-free is on, the vegan note could leave seitan out instead of naming it with a "skip it" warning.
 - [ ] Up next card on the home page: when today's workout is in progress and other days are unfinished, a short "Finish older ones" hint in the In progress line.
 - [ ] Log tab: after "Not a workout" clears a day, briefly highlight the next unfinished day in the picker so it is clear what is left.
-- [ ] Log form: show the same short "Plan says" reason under a big lift's target when it stays or drops, so the log form and Lifts tab read alike.
+- [ ] What's next card (after Finish workout): a one-line "Plan says" for any big lift whose next target stays or drops, so the reason shows before the next session too.
 - [ ] Home page Up next card: a one-line "Plan says" for the day's first big lift when its weight stays or drops.
 - [ ] Log form: a small "Use it" button on the beat-your-best line that puts the heavier weight in set 1 only (without changing the other sets).
 - [ ] Lifts tab: mark a smaller lift's row with a small "New best" tag for a few days after the heaviest set goes up.
@@ -65,6 +65,7 @@ From the 2026-10-13 phone walkthroughs (four testers playing real gym-goers), st
 (Nothing yet.)
 
 ## Done
+- [x] 2026-12-07: Log form: big lifts (squat, bench, deadlift and the like) show a short "Plan says" line at the top of Log sets when the target stays the same or drops ("Plan says: stay until you get 6 reps on every set."), the same reason the Lifts tab gives.
 - [x] 2026-12-06: Lifts tab: when a big lift's "Next time" target stays the same or drops, a short "Plan says" line explains why ("stay until you get 6 reps on every set", "two tough sessions in a row, so drop a little and build back up").
 - [x] 2026-12-05: Log form: smaller lifts (curls, raises) show a "Beat your best on set 1" line when today's weight is your heaviest so far ("27.5 × 10 or 25 × 11"), the same step as the Lifts tab's "Next time". Hidden when the plan already moves the weight up, on light or recover weeks, and for big lifts.
 - [x] 2026-12-04: Lifts tab: big lifts (squat, bench, deadlift and the like) now show a "Next time" line under the estimated max ("Next time: 3 × 6 at 145 lb"), using the same target your plan's log form gives. The chart note says it in words ("Stay at 145 lb and try to get 6 reps on every set"). Every row now has one clear thing to try.

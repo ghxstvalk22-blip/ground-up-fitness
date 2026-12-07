@@ -3210,10 +3210,14 @@ function setupPrograms() {
         const beat = best && best.w === target.weight
             ? `<p class="log-beat"><strong>Beat your best on set 1:</strong> ${trimNum(best.step.w)} × ${best.step.r}${best.step.more ? ` or ${trimNum(best.w)} × ${best.step.more}` : ""}. Your heaviest set so far is ${trimNum(best.w)} ${unit}${each ? " each" : ""} × ${best.r}. Go for it only while your form stays solid.</p>`
             : "";
+        // Big lifts: when the target stays or drops, say why (same "Plan says" note as the Lifts tab)
+        const why = target && !target.first && !target.up && target.why && BIG_LIFT.test(x.name)
+            ? `<p class="log-beat log-why${target.drop ? " is-drop" : ""}"><strong>Plan says:</strong> ${escapeHtml(target.why)}.</p>`
+            : "";
         return `
             <form class="log-form" id="log-${key}" data-exercise="${escapeHtml(x.name)}" data-plan="${dose.sets || 0}|${dose.low || 0}|${dose.high || dose.low || 0}" hidden novalidate>
                 <div class="log-date"><label>Date <input type="date" name="date" value="${isoDate(new Date())}" max="${isoDate(new Date())}"></label></div>
-                ${beat}${rows}
+                ${beat}${why}${rows}
                 <p class="log-help">Tap <strong>&#10003;</strong> after each set: it fills in the target reps (change them if you did fewer) and starts your rest. ${each ? "Weight is for one dumbbell. " : ""}Change set 1's weight and the rest follow.</p>
                 <div class="log-buttons">
                     <button type="submit" class="btn btn-primary btn-compact">Save sets</button>

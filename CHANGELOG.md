@@ -2,6 +2,10 @@
 
 Newest changes first. Each daily update adds an entry here.
 
+## 2026-12-07
+
+- **The reason, right where you log.** When you open **Log sets** for a big lift like squat, bench press or deadlift and the plan keeps the weight the same (or drops it a little), a short "Plan says" line now sits at the top of the form, for example "Plan says: stay until you get 6 reps on every set." It's the same reason My progress → Lifts shows, so the two pages read alike and you don't have to leave your workout to see why the weight didn't go up. When the weight goes up, nothing extra shows. This was on the ideas list.
+
 ## 2026-12-06
 
 - **Why the weight didn't go up.** On My progress → Lifts, big lifts like squat, bench press and deadlift show a "Next time" target. When that target stays at the same weight or drops a little, a short "Plan says" line now explains why, right under it, for example "Plan says: stay until you get 6 reps on every set" or "Plan says: two tough sessions in a row, so drop a little and build back up". When the weight goes up, nothing extra shows. Why: a target that doesn't move can look like a mistake; now it's clear it's on purpose and what gets it moving again. This was on the ideas list.
