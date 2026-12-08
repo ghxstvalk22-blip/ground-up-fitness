@@ -1897,6 +1897,18 @@ async function openPage(browser, file, viewport, hash = "") {
             await row.locator("[data-log]").click();
             const beat = (await row.locator(".log-beat").textContent().catch(() => "")).replace(/\s+/g, " ");
             check(/Beat your best on set 1: 27\.5 × 10 or 25 × 11/.test(beat) && /25 lb each × 10/.test(beat) && await row.locator(".log-beat").isVisible(), `a smaller lift's log form shows the step to beat your heaviest set (${beat.slice(0, 120)})`);
+            // "Use it" puts the heavier weight in set 1 only (other sets stay), and tapping again undoes it
+            const use = row.locator("[data-beat-use]");
+            const ws0 = await row.locator('.log-form input[name="w"]').evaluateAll((els) => els.map((i) => i.value));
+            await use.click();
+            const ws1 = await row.locator('.log-form input[name="w"]').evaluateAll((els) => els.map((i) => i.value));
+            const rp1 = await row.locator('.log-form input[name="r"]').first().getAttribute("placeholder");
+            const st1 = await row.locator(".log-form .log-status").textContent();
+            check(ws1[0] === "27.5" && ws1.slice(1).every((v, k) => v === ws0[k + 1]) && rp1 === "10" && /Set 1 is now 27\.5 lb each for 10 reps/.test(st1) && /Undo/.test(await use.textContent()), `"Use it" puts 27.5 in set 1 only, aiming for 10 reps (${ws1.join(",")}; ${st1})`);
+            await use.click();
+            const ws2 = await row.locator('.log-form input[name="w"]').evaluateAll((els) => els.map((i) => i.value));
+            check(ws2.join(",") === ws0.join(",") && /Use it/.test(await use.textContent()), `tapping Undo puts set 1 back (${ws2.join(",")})`);
+            if (viewport.width <= 400) { const h = (await use.boundingBox() || {}).height || 0; check(h >= 44, `"Use it" is at least 44px tall on phones (${h})`); }
             await setup([{ w: 25, r: 12 }, { w: 25, r: 12 }, { w: 25, r: 12 }]);
             check(await page.locator(".ex-row", { hasText: "Dumbbell curl" }).first().locator(".log-beat").count() === 0, "no beat-your-best line when the plan already moves the weight up");
             // Big lifts: when the target stays, the log form says why (same "Plan says" note as the Lifts tab)

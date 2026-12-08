@@ -2,6 +2,10 @@
 
 Newest changes first. Each daily update adds an entry here.
 
+## 2026-12-08
+
+- **"Use it" button on the beat-your-best line.** When you open Log sets on a smaller lift (curls, raises) and the plan suggests beating your heaviest set, there's now a **Use it** button right in that line. One tap puts the heavier weight in set 1 only, sets set 1's target reps to match, and leaves your other sets at the planned weight. Tap **Undo** to put it back. Why: before, changing set 1 by hand also changed the sets below it, so trying a heavier first set took extra typing.
+
 ## 2026-12-07
 
 - **The reason, right where you log.** When you open **Log sets** for a big lift like squat, bench press or deadlift and the plan keeps the weight the same (or drops it a little), a short "Plan says" line now sits at the top of the form, for example "Plan says: stay until you get 6 reps on every set." It's the same reason My progress → Lifts shows, so the two pages read alike and you don't have to leave your workout to see why the weight didn't go up. When the weight goes up, nothing extra shows. This was on the ideas list.

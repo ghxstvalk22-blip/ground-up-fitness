@@ -3208,7 +3208,7 @@ function setupPrograms() {
         // Smaller lifts: when today's weight is your heaviest set, set 1 is the one to beat (same step as the Lifts tab)
         const best = target && !target.first && target.weight > 0 ? smallLiftBest(x.name, unit) : null;
         const beat = best && best.w === target.weight
-            ? `<p class="log-beat"><strong>Beat your best on set 1:</strong> ${trimNum(best.step.w)} × ${best.step.r}${best.step.more ? ` or ${trimNum(best.w)} × ${best.step.more}` : ""}. Your heaviest set so far is ${trimNum(best.w)} ${unit}${each ? " each" : ""} × ${best.r}. Go for it only while your form stays solid.</p>`
+            ? `<p class="log-beat"><strong>Beat your best on set 1:</strong> ${trimNum(best.step.w)} × ${best.step.r}${best.step.more ? ` or ${trimNum(best.w)} × ${best.step.more}` : ""}. Your heaviest set so far is ${trimNum(best.w)} ${unit}${each ? " each" : ""} × ${best.r}. Go for it only while your form stays solid. <button type="button" class="chip log-beat-use" data-beat-use="${trimNum(best.step.w)}" data-beat-reps="${best.step.r}">Use it<span class="visually-hidden">: put ${trimNum(best.step.w)} ${unit} in set 1</span></button></p>`
             : "";
         // Big lifts: when the target stays or drops, say why (same "Plan says" note as the Lifts tab)
         const why = target && !target.first && !target.up && target.why && BIG_LIFT.test(x.name)
@@ -3710,6 +3710,36 @@ function setupPrograms() {
             showToast("Swapped", `${from} is now ${now} for this week.`);
             const again = els.grid.querySelector(`[data-swap="${di}-${xi}"]`) || els.grid.querySelector(`[data-more="${di}-${xi}"]`);
             if (again) again.focus();
+            return;
+        }
+        // "Use it" on the beat-your-best line: the heavier weight (and its reps) go in set 1 only; tap again to undo
+        const beatUse = e.target.closest("[data-beat-use]");
+        if (beatUse) {
+            const form = beatUse.closest(".log-form");
+            const row = form && form.querySelector(".log-set:not(.log-set-head)");
+            if (!row) return;
+            const w = row.querySelector('input[name="w"]'), r = row.querySelector('input[name="r"]'), done = row.querySelector("[data-set-done]");
+            const status = form.querySelector(".log-status");
+            const unitText = (form.querySelector(".log-set-head span:nth-child(2)") || {}).textContent || "";
+            if (beatUse.dataset.used) {
+                w.value = beatUse.dataset.prevW || "";
+                r.placeholder = beatUse.dataset.prevR || "";
+                beatUse.dataset.used = "";
+                beatUse.firstChild.textContent = "Use it";
+                if (status) status.textContent = "Set 1 is back to your planned weight.";
+            } else {
+                beatUse.dataset.prevW = w.value;
+                beatUse.dataset.prevR = r.placeholder;
+                w.value = beatUse.dataset.beatUse;
+                r.placeholder = beatUse.dataset.beatReps;
+                beatUse.dataset.used = "1";
+                beatUse.firstChild.textContent = "Undo";
+                if (status) status.textContent = `Set 1 is now ${beatUse.dataset.beatUse} ${unitText.trim()} for ${beatUse.dataset.beatReps} reps. The other sets stay the same.`;
+            }
+            // Later edits to set 1 shouldn't pull the other sets along to the heavier weight
+            w.dataset.was = w.value;
+            if (done) done.setAttribute("aria-label", `Set 1 done${r.placeholder ? `: ${r.placeholder} reps` : ""}, start rest`);
+            saveDraft(form);
             return;
         }
         const setDone = e.target.closest("[data-set-done]");
