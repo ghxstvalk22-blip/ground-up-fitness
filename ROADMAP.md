@@ -58,14 +58,15 @@ From the 2026-10-13 phone walkthroughs (four testers playing real gym-goers), st
 - [ ] What's next card (after Finish workout): a one-line "Plan says" for any big lift whose next target stays or drops, so the reason shows before the next session too.
 - [ ] Home page Up next card: a one-line "Plan says" for the day's first big lift when its weight stays or drops.
 - [ ] Lifts tab: mark a smaller lift's row with a small "New best" tag for a few days after the heaviest set goes up.
-- [ ] Log form: after saving a set 1 that beat your best, a short "New best!" line in the save message.
 - [ ] Log form: keep the "Use it" choice when the page reloads mid-workout (today's draft already keeps the weight; the target reps hint could come back too).
+- [ ] What's next card (after Finish workout): list any "New best!" sets from today's smaller lifts, so they're celebrated again at the end.
 
 ## Blocked
 
 (Nothing yet.)
 
 ## Done
+- [x] 2026-12-09: Log form: saving a smaller lift's set that beats your heaviest set (heavier, or more reps at your heaviest weight) shows a "New best!" message in the same words as the beat-your-best line ("27.5 lb each × 10, your heaviest set yet (was 25 × 10)") instead of an estimated max.
 - [x] 2026-12-08: Log form: the "Beat your best on set 1" line has a "Use it" button that puts the heavier weight in set 1 only (the other sets stay at the planned weight) and sets the target reps for set 1. Tap Undo to put it back.
 - [x] 2026-12-07: Log form: big lifts (squat, bench, deadlift and the like) show a short "Plan says" line at the top of Log sets when the target stays the same or drops ("Plan says: stay until you get 6 reps on every set."), the same reason the Lifts tab gives.
 - [x] 2026-12-06: Lifts tab: when a big lift's "Next time" target stays the same or drops, a short "Plan says" line explains why ("stay until you get 6 reps on every set", "two tough sessions in a row, so drop a little and build back up").

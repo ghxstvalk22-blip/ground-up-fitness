@@ -2,6 +2,10 @@
 
 Newest changes first. Each daily update adds an entry here.
 
+## 2026-12-09
+
+- **"New best!" when you beat your heaviest set.** On smaller lifts (curls, raises and the like), saving a set that's heavier than anything you've logged before, or more reps at your heaviest weight, now shows a **New best!** message, for example "Dumbbell curl: 27.5 lb each × 10, your heaviest set yet (was 25 × 10). Nice work." Why: these lifts are tracked by their heaviest set on My progress, so the old "estimated max" message didn't match what you see there or the "Beat your best on set 1" line you were going for. Big lifts keep their personal record message. This was on the ideas list.
+
 ## 2026-12-08
 
 - **"Use it" button on the beat-your-best line.** When you open Log sets on a smaller lift (curls, raises) and the plan suggests beating your heaviest set, there's now a **Use it** button right in that line. One tap puts the heavier weight in set 1 only, sets set 1's target reps to match, and leaves your other sets at the planned weight. Tap **Undo** to put it back. Why: before, changing set 1 by hand also changed the sets below it, so trying a heavier first set took extra typing.

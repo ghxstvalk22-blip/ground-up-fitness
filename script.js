@@ -2323,13 +2323,33 @@ function addPR(pr) {
 }
 
 // Did this session beat everything before it? (estimated max, or more reps at a weight used before)
+// A smaller lift's heaviest set beaten: { was, now } in the entry's unit, or null (big lifts, bodyweight, no change)
+function smallLiftNewBest(name, before, entry) {
+    if (BIG_LIFT.test(name) || !before.length) return null;
+    const unit = entry.unit;
+    let was = null;
+    before.forEach((e) => { const hs = heaviestSet(e, unit); if (hs && (!was || hs.w > was.w || (hs.w === was.w && hs.r > was.r))) was = hs; });
+    const now = heaviestSet(entry, unit);
+    if (!was || !now) return null;
+    const ww = roundWeight(was.w, unit, name), nw = roundWeight(now.w, unit, name);
+    return nw > ww || (nw === ww && now.r > was.r) ? { was: { w: ww, r: was.r }, now: { w: nw, r: now.r } } : null;
+}
 function checkLiftRecord(name, before, entry) {
     if (!before.length) return; // the first session sets the baseline
     const unit = entry.unit;
     const bestBefore = Math.max(...before.map((e) => sessionBest(e, unit)));
     const now = sessionBest(entry, unit);
-    if (now > bestBefore * 1.001 && entry.sets.some((st) => st.w > 0)) {
-        addPR({ date: entry.date, name, kind: "max", value: Math.round(now) });
+    // Smaller lifts (curls, raises) are tracked by their heaviest set, not an estimated max: a heavier set
+    // (or more reps at your heaviest weight) is a "New best!" in the same words as the log form's beat line
+    const newBest = smallLiftNewBest(name, before, entry);
+    const up = now > bestBefore * 1.001 && entry.sets.some((st) => st.w > 0);
+    if (up) addPR({ date: entry.date, name, kind: "max", value: Math.round(now) });
+    if (newBest) {
+        const each = typeof startWeight === "function" && (startWeight(name, 10, unit) || {}).each ? " each" : "";
+        showToast("New best!", `${name}: ${trimNum(newBest.now.w)} ${unit}${each} × ${newBest.now.r}, your heaviest set yet (was ${trimNum(newBest.was.w)} × ${newBest.was.r}). Nice work.`);
+        return;
+    }
+    if (up) {
         showToast("New personal record!", `${name}: estimated max about ${fmt(now)} ${unit}, up ${fmt(now - bestBefore)} ${unit}. That's the work paying off.`);
         return;
     }

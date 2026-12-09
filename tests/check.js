@@ -1909,6 +1909,13 @@ async function openPage(browser, file, viewport, hash = "") {
             const ws2 = await row.locator('.log-form input[name="w"]').evaluateAll((els) => els.map((i) => i.value));
             check(ws2.join(",") === ws0.join(",") && /Use it/.test(await use.textContent()), `tapping Undo puts set 1 back (${ws2.join(",")})`);
             if (viewport.width <= 400) { const h = (await use.boundingBox() || {}).height || 0; check(h >= 44, `"Use it" is at least 44px tall on phones (${h})`); }
+            // Saving a set 1 that beats your heaviest set says "New best!" in heaviest-set words (not an estimated max)
+            await use.click();
+            await row.locator('.log-form input[name="r"]').first().fill("10");
+            await row.locator('.log-form button[type="submit"]').click();
+            await page.waitForTimeout(200);
+            const toast = (await page.locator("#toast").textContent().catch(() => "")).replace(/\s+/g, " ");
+            check(/New best!/.test(toast) && /Dumbbell curl: 27\.5 lb each × 10, your heaviest set yet \(was 25 × 10\)/.test(toast) && !/estimated max/.test(toast) && await page.locator("#toast").isVisible(), `saving a heavier set 1 on a smaller lift shows "New best!" (${toast.slice(0, 120)})`);
             await setup([{ w: 25, r: 12 }, { w: 25, r: 12 }, { w: 25, r: 12 }]);
             check(await page.locator(".ex-row", { hasText: "Dumbbell curl" }).first().locator(".log-beat").count() === 0, "no beat-your-best line when the plan already moves the weight up");
             // Big lifts: when the target stays, the log form says why (same "Plan says" note as the Lifts tab)
