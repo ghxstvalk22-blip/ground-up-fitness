@@ -3300,6 +3300,8 @@ body:has(#rest-timer:not([hidden])) .planbar { display: none; }
 .finish-next small { color: var(--muted); }
 .finish-next em { grid-column: 2; font-style: normal; font-weight: 700; font-size: 0.9rem; }
 .finish-next em.is-up::before { content: "\2191 "; color: var(--volt); }
+.finish-next .finish-why { grid-column: 2; font-size: 0.82rem; line-height: 1.35; border-left: 3px solid var(--line); padding-left: 8px; }
+.finish-next .finish-why strong { color: var(--ink); }
 .finish-tip, .finish-saved { font-size: 0.85rem; color: var(--muted); }
 .finish-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
 .finish-actions .btn { min-height: 48px; }

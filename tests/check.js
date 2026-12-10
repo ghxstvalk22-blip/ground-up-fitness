@@ -1933,6 +1933,13 @@ async function openPage(browser, file, viewport, hash = "") {
             await benchRow.locator("[data-log]").click();
             const why = (await benchRow.locator(".log-why").textContent().catch(() => "")).replace(/\s+/g, " ");
             check(/^Plan says: stay until you get 6 reps on every set\.$/.test(why.trim()) && await benchRow.locator(".log-why").isVisible() && await benchRow.locator(".log-beat:not(.log-why)").count() === 0, `a big lift's log form says why its target stays (${why.slice(0, 100)})`);
+            // Finishing the day: the Next time list gives the same reason for a big lift whose weight stays
+            await benchRow.locator('input[type="checkbox"]').check();
+            await page.locator("[data-finish='0']").click();
+            await page.waitForTimeout(300);
+            const finWhy = (await page.locator("#finish-dialog .finish-next .finish-why").first().textContent().catch(() => "")).replace(/\s+/g, " ").trim();
+            check(/^Plan says: stay until you get 6 reps on every set\.$/.test(finWhy) && await page.locator("#finish-dialog .finish-why").count() === 1 && await page.locator("#finish-dialog .finish-why").isVisible(), `the What's next card says why a big lift's next target stays (${finWhy.slice(0, 100)})`);
+            await page.locator("#finish-dialog [data-finish-close]").first().click();
             await page.evaluate(() => localStorage.clear());
             check(errors.length === 0, `no script errors ${errors.length ? JSON.stringify(errors) : ""}`);
             await page.close();

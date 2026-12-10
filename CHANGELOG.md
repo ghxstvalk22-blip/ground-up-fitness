@@ -2,6 +2,10 @@
 
 Newest changes first. Each daily update adds an entry here.
 
+## 2026-12-10
+
+- **The reason shows when you finish, too.** After you tap **Finish workout**, the "Next time" list now adds a short "Plan says" line under any big lift (squat, bench press, deadlift and the like) whose weight stays the same or drops next time, for example "Plan says: stay until you get 6 reps on every set." It's the same reason the Log sets form and My progress → Lifts give, so all three read alike. Why: the end of a workout is when people look ahead, and a target that doesn't go up can look like a mistake without the reason next to it. When the weight goes up, nothing extra shows. This was on the ideas list.
+
 ## 2026-12-09
 
 - **"New best!" when you beat your heaviest set.** On smaller lifts (curls, raises and the like), saving a set that's heavier than anything you've logged before, or more reps at your heaviest weight, now shows a **New best!** message, for example "Dumbbell curl: 27.5 lb each × 10, your heaviest set yet (was 25 × 10). Nice work." Why: these lifts are tracked by their heaviest set on My progress, so the old "estimated max" message didn't match what you see there or the "Beat your best on set 1" line you were going for. Big lifts keep their personal record message. This was on the ideas list.

@@ -3438,7 +3438,9 @@ function setupPrograms() {
             if (t && t.first && t.weight > 0) next = `Start with about ${trimNum(t.weight)} ${unit}${t.each ? " each hand" : ""}.`;
             if (cardio) next = isCardio(x.name) && !entry && /min/.test(x.d || "") ? "Same again, or a few minutes longer." : next;
             if (d.timed && !entry) return { name: x.name, logged: false, did: "", next: cardio ? "Same again, or a few minutes longer." : "", up: false, timed: !cardio };
-            return { name: x.name, logged: Boolean(entry), did: entry ? entry.sets.map((st) => (st.w ? `${trimNum(toUnit(st.w, entry.unit, unit))}×${st.r}` : `${st.r}`)).join(", ") : "", next, up: Boolean(t && t.up) };
+            // Big lifts whose next target stays or drops say why (same "Plan says" note as the log form and Lifts tab)
+            const why = !cardio && t && !t.first && !t.up && t.why && BIG_LIFT.test(x.name) ? t.why : "";
+            return { name: x.name, logged: Boolean(entry), did: entry ? entry.sets.map((st) => (st.w ? `${trimNum(toUnit(st.w, entry.unit, unit))}×${st.r}` : `${st.r}`)).join(", ") : "", next, up: Boolean(t && t.up), why, drop: Boolean(why && t.drop) };
         });
         // How many exercises were actually done: logged today or checked off (finishing with nothing marked counts the whole day)
         const before = new Set(store.get(progressKey(), []));
@@ -3509,7 +3511,7 @@ function setupPrograms() {
             </ul>
             ${prs.length ? `<p class="finish-pr"><strong>New personal record${prs.length > 1 ? "s" : ""}:</strong> ${escapeHtml([...new Set(prs.map((r) => r.name))].join(", "))}</p>` : ""}
             <h3>Next time</h3>
-            <ul class="finish-next">${lines.map((l) => `<li>${equipIcon(l.name)}<span><strong>${escapeHtml(l.name)}</strong>${l.did ? `<small>Today: ${escapeHtml(l.did)}</small>` : l.timed ? `<small>Timed: just check it off</small>` : `<small>Not logged today</small>`}</span><em class="${l.up ? "is-up" : ""}">${escapeHtml(l.next || (l.timed ? "Hold a little longer next time" : l.logged ? "" : "Log your sets next time to get a target"))}</em></li>`).join("")}</ul>
+            <ul class="finish-next">${lines.map((l) => `<li>${equipIcon(l.name)}<span><strong>${escapeHtml(l.name)}</strong>${l.did ? `<small>Today: ${escapeHtml(l.did)}</small>` : l.timed ? `<small>Timed: just check it off</small>` : `<small>Not logged today</small>`}</span><em class="${l.up ? "is-up" : ""}">${escapeHtml(l.next || (l.timed ? "Hold a little longer next time" : l.logged ? "" : "Log your sets next time to get a target"))}</em>${l.why ? `<small class="finish-why${l.drop ? " is-drop" : ""}"><strong>Plan says:</strong> ${escapeHtml(l.why)}.</small>` : ""}</li>`).join("")}</ul>
             ${sets ? "" : `<p class="finish-tip">Tip: log your weight and reps on each exercise (Log sets) and next time you'll get an exact weight to aim for.</p>`}
             <h3>What's next?</h3>
             ${state.goal !== "custom" && nextDay ? `<p class="finish-tip">Next time: <strong>Day ${di + 2}, ${escapeHtml(nextDay.title)}</strong>. This plan works best with a rest day in between, so your next training day is a good time for it.</p>` : ""}

@@ -55,8 +55,8 @@ From the 2026-10-13 phone walkthroughs (four testers playing real gym-goers), st
 - [ ] Fitness Coach: when Gluten-free is on, the vegan note could leave seitan out instead of naming it with a "skip it" warning.
 - [ ] Up next card on the home page: when today's workout is in progress and other days are unfinished, a short "Finish older ones" hint in the In progress line.
 - [ ] Log tab: after "Not a workout" clears a day, briefly highlight the next unfinished day in the picker so it is clear what is left.
-- [ ] What's next card (after Finish workout): a one-line "Plan says" for any big lift whose next target stays or drops, so the reason shows before the next session too.
 - [ ] Home page Up next card: a one-line "Plan says" for the day's first big lift when its weight stays or drops.
+- [ ] Fitness Coach: when asked "why didn't my bench go up?", answer with the same "Plan says" reason the log form and Lifts tab give.
 - [ ] Lifts tab: mark a smaller lift's row with a small "New best" tag for a few days after the heaviest set goes up.
 - [ ] Log form: keep the "Use it" choice when the page reloads mid-workout (today's draft already keeps the weight; the target reps hint could come back too).
 - [ ] What's next card (after Finish workout): list any "New best!" sets from today's smaller lifts, so they're celebrated again at the end.
@@ -66,6 +66,7 @@ From the 2026-10-13 phone walkthroughs (four testers playing real gym-goers), st
 (Nothing yet.)
 
 ## Done
+- [x] 2026-12-10: What's next card (after Finish workout): big lifts whose next target stays or drops show a short "Plan says" line under it in the Next time list, the same reason the log form and Lifts tab give.
 - [x] 2026-12-09: Log form: saving a smaller lift's set that beats your heaviest set (heavier, or more reps at your heaviest weight) shows a "New best!" message in the same words as the beat-your-best line ("27.5 lb each × 10, your heaviest set yet (was 25 × 10)") instead of an estimated max.
 - [x] 2026-12-08: Log form: the "Beat your best on set 1" line has a "Use it" button that puts the heavier weight in set 1 only (the other sets stay at the planned weight) and sets the target reps for set 1. Tap Undo to put it back.
 - [x] 2026-12-07: Log form: big lifts (squat, bench, deadlift and the like) show a short "Plan says" line at the top of Log sets when the target stays the same or drops ("Plan says: stay until you get 6 reps on every set."), the same reason the Lifts tab gives.
