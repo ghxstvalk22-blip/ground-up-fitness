@@ -2,6 +2,10 @@
 
 Newest changes first. Each daily update adds an entry here.
 
+## 2026-12-11
+
+- **The reason shows on the home page too.** When you come back to the home page, the Up next card now adds one short "Plan says" line for the first big lift of today's workout (squat, bench press, deadlift and the like) when its weight stays the same or drops next time, for example "Plan says: Bench press stays at 145 lb. Stay until you get 6 reps on every set." It's the same reason the Log sets form, My progress → Lifts and the What's next card give. Why: the home page is the first thing you see before a workout, so you know the plan before you walk into the gym, and a weight that doesn't go up doesn't look like a mistake. When the weight goes up, or once you've done that lift today, nothing extra shows. This was on the ideas list.
+
 ## 2026-12-10
 
 - **The reason shows when you finish, too.** After you tap **Finish workout**, the "Next time" list now adds a short "Plan says" line under any big lift (squat, bench press, deadlift and the like) whose weight stays the same or drops next time, for example "Plan says: stay until you get 6 reps on every set." It's the same reason the Log sets form and My progress → Lifts give, so all three read alike. Why: the end of a workout is when people look ahead, and a target that doesn't go up can look like a mistake without the reason next to it. When the weight goes up, nothing extra shows. This was on the ideas list.

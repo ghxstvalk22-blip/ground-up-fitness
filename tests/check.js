@@ -1933,6 +1933,15 @@ async function openPage(browser, file, viewport, hash = "") {
             await benchRow.locator("[data-log]").click();
             const why = (await benchRow.locator(".log-why").textContent().catch(() => "")).replace(/\s+/g, " ");
             check(/^Plan says: stay until you get 6 reps on every set\.$/.test(why.trim()) && await benchRow.locator(".log-why").isVisible() && await benchRow.locator(".log-beat:not(.log-why)").count() === 0, `a big lift's log form says why its target stays (${why.slice(0, 100)})`);
+            // The home page's Up next card gives the same reason for the day's first big lift
+            await page.evaluate(() => localStorage.setItem("gu-last-plan", JSON.stringify({ goal: "custom", days: 1 })));
+            await page.goto(url("index.html"), { waitUntil: "load" });
+            await page.waitForTimeout(300);
+            const homeWhy = (await page.locator(".home-next .home-next-why").textContent().catch(() => "")).replace(/\s+/g, " ").trim();
+            check(/^Plan says: Bench press stays at 145 lb\. Stay until you get 6 reps on every set\.$/.test(homeWhy) && await page.locator(".home-next-why").count() === 1 && await page.locator(".home-next-why").isVisible(), `the home Up next card says why the first big lift's weight stays (${homeWhy.slice(0, 100)})`);
+            await page.locator(".home-next").screenshot({ path: path.join(SHOTS, `${name}-home-why.png`) });
+            await page.goBack({ waitUntil: "load" });
+            await page.waitForTimeout(300);
             // Finishing the day: the Next time list gives the same reason for a big lift whose weight stays
             await benchRow.locator('input[type="checkbox"]').check();
             await page.locator("[data-finish='0']").click();

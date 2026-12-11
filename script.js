@@ -9890,6 +9890,17 @@ function setupHero() {
                 if (open.length > 1) unfinishedLine = unfinishedLine.replace("Finish it so its sets count", "Finish them so their sets count");
             }
         }
+        // The day's first big lift (not done yet): when its weight stays or drops next time, say why
+        // in one line, the same "Plan says" reason as the log form, the Lifts tab and What's next
+        let whyLine = "";
+        if (!info.weekDone) {
+            const big = info.items.find((x) => !x.done && !isCardio(x.name) && BIG_LIFT.test(x.name));
+            const wu = getProfile().unit === "kg" ? "kg" : "lb";
+            const t = big ? nextTarget(big.name, big.d, wu, big.replaced) : null;
+            if (t && !t.first && !t.up && t.why && t.weight > 0) {
+                whyLine = `<p class="home-next-why${t.drop ? " is-drop" : ""}"><strong>Plan says:</strong> ${escapeHtml(big.name)} ${t.drop ? "drops to" : /^back to/.test(t.why) ? "goes back to" : "stays at"} ${trimNum(t.weight)} ${wu}${t.each ? " each" : ""}. ${escapeHtml(t.why.charAt(0).toUpperCase() + t.why.slice(1))}.</p>`;
+            }
+        }
         const h1 = document.querySelector(".hero-copy h1"), who = getProfile().name;
         if (h1) { h1.classList.add("hero-welcome"); h1.innerHTML = `Welcome back${who ? `, <span class="hl">${escapeHtml(who)}</span>` : ""}.`; }
         actions.insertAdjacentHTML("afterbegin", `
@@ -9898,6 +9909,7 @@ function setupHero() {
     <h2 class="home-next-title" id="home-next-title">${escapeHtml(title)}</h2>
     <p class="home-next-sub">${escapeHtml(info.name)}${custom ? "" : ` · ${info.weekLabel}`} · ${info.weekDone ? "your next week starts when this one ends" : `${info.items.length} exercise${info.items.length === 1 ? "" : "s"}`}</p>
     ${shown.length ? `<ol class="home-next-list">${shown.map((x) => `<li class="${x.done ? "is-done" : ""}"><strong>${escapeHtml(x.name)}</strong> <span>${escapeHtml(x.d)}${x.done ? " · done" : ""}</span></li>`).join("")}${more > 0 ? `<li class="home-next-more">+ ${more} more</li>` : ""}</ol>` : ""}
+    ${whyLine}
     ${weighLine}
     ${unfinishedLine}
     <div class="home-next-actions">
