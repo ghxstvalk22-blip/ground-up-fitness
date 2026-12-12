@@ -9901,6 +9901,30 @@ function setupHero() {
                 whyLine = `<p class="home-next-why${t.drop ? " is-drop" : ""}"><strong>Plan says:</strong> ${escapeHtml(big.name)} ${t.drop ? "drops to" : /^back to/.test(t.why) ? "goes back to" : "stays at"} ${trimNum(t.weight)} ${wu}${t.each ? " each" : ""}. ${escapeHtml(t.why.charAt(0).toUpperCase() + t.why.slice(1))}.</p>`;
             }
         }
+        // "Last time" for this day: the date of your last finished session of it and its best set
+        // (heaviest by estimated max; bodyweight moves by most reps), so you know what to beat
+        let lastLine = "";
+        if (!info.weekDone) {
+            const prev = finishedSessions().filter((x) => x.plan === info.goal && x.day === info.di && /^\d{4}-\d{2}-\d{2}$/.test(x.date) && x.date <= isoDate(new Date()))
+                .sort((a, b) => a.date.localeCompare(b.date)).pop();
+            if (prev) {
+                let best = null;
+                (Array.isArray(prev.names) ? prev.names : []).forEach((n) => {
+                    if (typeof n !== "string" || isCardio(n)) return;
+                    const e = logFor(n).find((x) => x && x.date === prev.date);
+                    (e && Array.isArray(e.sets) ? e.sets : []).forEach((st) => {
+                        const w = Number(st && st.w) || 0, r = Number(st && st.r) || 0;
+                        if (r <= 0 || r > 100 || w < 0 || w > 2000) return;
+                        const score = w > 0 ? 1e6 + e1rm(toUnit(w, e.unit, "lb"), r) : r;
+                        if (!best || score > best.score) best = { score, n, w, r, unit: e.unit === "kg" ? "kg" : "lb" };
+                    });
+                });
+                const when = shortDate(parseIso(prev.date));
+                const what = best ? `best set ${best.n} ${best.w > 0 ? `${trimNum(best.w)} ${best.unit} × ${best.r}` : `× ${best.r}`}`
+                    : `${Number(prev.exercises) > 0 ? `${Number(prev.exercises)} exercise${Number(prev.exercises) === 1 ? "" : "s"} done` : "finished"}`;
+                lastLine = `<p class="home-next-last"><strong>Last time</strong> <span class="home-next-last-date">${escapeHtml(when)}</span> · ${escapeHtml(what)}</p>`;
+            }
+        }
         const h1 = document.querySelector(".hero-copy h1"), who = getProfile().name;
         if (h1) { h1.classList.add("hero-welcome"); h1.innerHTML = `Welcome back${who ? `, <span class="hl">${escapeHtml(who)}</span>` : ""}.`; }
         actions.insertAdjacentHTML("afterbegin", `
@@ -9909,6 +9933,7 @@ function setupHero() {
     <h2 class="home-next-title" id="home-next-title">${escapeHtml(title)}</h2>
     <p class="home-next-sub">${escapeHtml(info.name)}${custom ? "" : ` · ${info.weekLabel}`} · ${info.weekDone ? "your next week starts when this one ends" : `${info.items.length} exercise${info.items.length === 1 ? "" : "s"}`}</p>
     ${shown.length ? `<ol class="home-next-list">${shown.map((x) => `<li class="${x.done ? "is-done" : ""}"><strong>${escapeHtml(x.name)}</strong> <span>${escapeHtml(x.d)}${x.done ? " · done" : ""}</span></li>`).join("")}${more > 0 ? `<li class="home-next-more">+ ${more} more</li>` : ""}</ol>` : ""}
+    ${lastLine}
     ${whyLine}
     ${weighLine}
     ${unfinishedLine}

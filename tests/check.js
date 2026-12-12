@@ -1939,6 +1939,20 @@ async function openPage(browser, file, viewport, hash = "") {
             await page.waitForTimeout(300);
             const homeWhy = (await page.locator(".home-next .home-next-why").textContent().catch(() => "")).replace(/\s+/g, " ").trim();
             check(/^Plan says: Bench press stays at 145 lb\. Stay until you get 6 reps on every set\.$/.test(homeWhy) && await page.locator(".home-next-why").count() === 1 && await page.locator(".home-next-why").isVisible(), `the home Up next card says why the first big lift's weight stays (${homeWhy.slice(0, 100)})`);
+            check(await page.locator(".home-next-last").count() === 0, "no Last time line on the home Up next card when no finished session matches this day");
+            // With a finished session of this day: "Last time" gives its date and best set (weighted beats bodyweight reps)
+            await page.evaluate(() => {
+                const d = new Date(); d.setDate(d.getDate() - 3);
+                const date = d.toISOString().slice(0, 10);
+                const log = JSON.parse(localStorage.getItem("gu-log"));
+                log["Push-up"] = [{ date, unit: "lb", sets: [{ w: 0, r: 20 }] }];
+                localStorage.setItem("gu-log", JSON.stringify(log));
+                localStorage.setItem("gu-sessions", JSON.stringify([{ date, plan: "custom", day: 0, title: "Push", names: ["Push-up", "Bench press"], exercises: 2 }]));
+            });
+            await page.reload({ waitUntil: "load" });
+            await page.waitForTimeout(300);
+            const homeLast = (await page.locator(".home-next .home-next-last").textContent().catch(() => "")).replace(/\s+/g, " ").trim();
+            check(/^Last time [A-Z][a-z]{2} \d{1,2} · best set Bench press 145 lb × 6$/.test(homeLast) && await page.locator(".home-next-last").isVisible(), `the home Up next card shows Last time with the date and best set (${homeLast.slice(0, 100)})`);
             await page.locator(".home-next").screenshot({ path: path.join(SHOTS, `${name}-home-why.png`) });
             await page.goBack({ waitUntil: "load" });
             await page.waitForTimeout(300);

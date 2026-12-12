@@ -23,8 +23,9 @@ From the 2026-10-13 phone walkthroughs (four testers playing real gym-goers), st
 - [ ] Link the "Train like a pro" box on the home page to a random habit's "How to start" guide, so returning visitors see a new tip.
 - [ ] Light week reminder: after about 6 to 8 straight weeks of logged training, gently suggest a light week in the week bar.
 - [ ] Show "Light week" on the Your plan bar and the My progress dashboard when the current week is a light week.
-- [ ] Up next card on the home page: a small "Last time" line (date and best set from your last session of that day).
 - [ ] Up next card: when the week is done, show which day starts next week and when.
+- [ ] Home page "Last time" line: tap it to see every set from that session (a small list that opens in place).
+- [ ] Home page "Last time" line: when it was more than two weeks ago, a short "Ease back in" note suggesting a little less weight.
 
 - [ ] Your best lifts: tap a lift to see its heaviest set from each session as a small list or chart.
 - [ ] Swap list: a small "Show more" to reveal other equipment for the same muscle (handy when a machine is taken).
@@ -66,6 +67,7 @@ From the 2026-10-13 phone walkthroughs (four testers playing real gym-goers), st
 (Nothing yet.)
 
 ## Done
+- [x] 2026-12-12: Home page Up next card: a small "Last time" line with the date of your last finished session of that day and its best set (heaviest by estimated max; bodyweight moves by most reps).
 - [x] 2026-12-11: Home page Up next card: a one-line "Plan says" for the day's first big lift (not done yet) when its weight stays or drops next time, with the weight and the same reason as the log form, Lifts tab and What's next card.
 - [x] 2026-12-10: What's next card (after Finish workout): big lifts whose next target stays or drops show a short "Plan says" line under it in the Next time list, the same reason the log form and Lifts tab give.
 - [x] 2026-12-09: Log form: saving a smaller lift's set that beats your heaviest set (heavier, or more reps at your heaviest weight) shows a "New best!" message in the same words as the beat-your-best line ("27.5 lb each × 10, your heaviest set yet (was 25 × 10)") instead of an estimated max.

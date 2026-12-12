@@ -2,6 +2,10 @@
 
 Newest changes first. Each daily update adds an entry here.
 
+## 2026-12-12
+
+- **See what you did last time, right on the home page.** When you come back to the home page, the Up next card now has a small "Last time" line for today's workout day: the date you last finished that same day and your best set from it, for example "Last time Dec 9 · best set Bench press 145 lb × 6". Weighted sets count first (the heaviest for its reps); if the day was all bodyweight, it shows your most reps. Why: knowing the number to beat before you leave for the gym makes the workout feel like a step forward, not a guess. It only shows once you've tapped Finish workout on that day before. This was on the ideas list.
+
 ## 2026-12-11
 
 - **The reason shows on the home page too.** When you come back to the home page, the Up next card now adds one short "Plan says" line for the first big lift of today's workout (squat, bench press, deadlift and the like) when its weight stays the same or drops next time, for example "Plan says: Bench press stays at 145 lb. Stay until you get 6 reps on every set." It's the same reason the Log sets form, My progress → Lifts and the What's next card give. Why: the home page is the first thing you see before a workout, so you know the plan before you walk into the gym, and a weight that doesn't go up doesn't look like a mistake. When the weight goes up, or once you've done that lift today, nothing extra shows. This was on the ideas list.
