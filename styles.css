@@ -877,6 +877,8 @@ body.has-home-next .hero-lede, body.has-home-next .hero-setup-link { display: no
 .home-next-last { margin: 10px 0 0; font-size: 0.86rem; line-height: 1.4; color: #cfd6dc; overflow-wrap: anywhere; }
 .home-next-last strong { color: #ffffff; font-size: 0.7rem; font-weight: 800; font-stretch: 112%; letter-spacing: 0.14em; text-transform: uppercase; margin-right: 4px; }
 .home-next-last-date { color: #ffffff; }
+.home-next-ease { display: block; margin-top: 6px; padding-left: 10px; border-left: 3px solid var(--volt); color: #e6ebef; }
+.home-next-ease strong { color: #ffffff; font-size: inherit; font-weight: 700; font-stretch: 100%; letter-spacing: 0; text-transform: none; margin-right: 0; }
 .home-next-why { margin: 12px 0 0; padding: 0 0 0 10px; border-left: 3px solid rgba(255, 255, 255, 0.35); font-size: 0.86rem; line-height: 1.4; color: #cfd6dc; }
 .home-next-why strong { color: #ffffff; }
 .home-next-weigh { margin: 12px 0 0; padding: 0 0 0 10px; border-left: 3px solid var(--volt); font-size: 0.86rem; color: #cfd6dc; }

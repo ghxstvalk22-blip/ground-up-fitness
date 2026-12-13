@@ -1953,6 +1953,33 @@ async function openPage(browser, file, viewport, hash = "") {
             await page.waitForTimeout(300);
             const homeLast = (await page.locator(".home-next .home-next-last").textContent().catch(() => "")).replace(/\s+/g, " ").trim();
             check(/^Last time [A-Z][a-z]{2} \d{1,2} · best set Bench press 145 lb × 6$/.test(homeLast) && await page.locator(".home-next-last").isVisible(), `the home Up next card shows Last time with the date and best set (${homeLast.slice(0, 100)})`);
+            check(await page.locator(".home-next-ease").count() === 0, "no Ease back in note when the last workout was only days ago");
+            // Back after more than two weeks off: Last time adds a gentle Ease back in note
+            await page.evaluate(() => {
+                const d = new Date(); d.setDate(d.getDate() - 24);
+                const date = d.toISOString().slice(0, 10);
+                const s = JSON.parse(localStorage.getItem("gu-sessions")); s[0].date = date;
+                localStorage.setItem("gu-sessions", JSON.stringify(s));
+                const log = JSON.parse(localStorage.getItem("gu-log"));
+                log["Push-up"][0].date = date;
+                localStorage.setItem("gu-log", JSON.stringify(log));
+            });
+            await page.reload({ waitUntil: "load" });
+            await page.waitForTimeout(300);
+            const ease = (await page.locator(".home-next .home-next-ease").textContent().catch(() => "")).replace(/\s+/g, " ").trim();
+            check(/^Ease back in: it's been 3 weeks, so start about 10% lighter and build back up over a session or two\.$/.test(ease) && await page.locator(".home-next-ease").isVisible(), `the home Last time line says to ease back in after weeks off (${ease.slice(0, 100)})`);
+            await page.locator(".home-next").screenshot({ path: path.join(SHOTS, `${name}-home-ease.png`) });
+            await page.evaluate(() => {
+                const d = new Date(); d.setDate(d.getDate() - 3);
+                const date = d.toISOString().slice(0, 10);
+                const s = JSON.parse(localStorage.getItem("gu-sessions")); s[0].date = date;
+                localStorage.setItem("gu-sessions", JSON.stringify(s));
+                const log = JSON.parse(localStorage.getItem("gu-log"));
+                log["Push-up"][0].date = date;
+                localStorage.setItem("gu-log", JSON.stringify(log));
+            });
+            await page.reload({ waitUntil: "load" });
+            await page.waitForTimeout(300);
             await page.locator(".home-next").screenshot({ path: path.join(SHOTS, `${name}-home-why.png`) });
             await page.goBack({ waitUntil: "load" });
             await page.waitForTimeout(300);

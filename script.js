@@ -9922,7 +9922,13 @@ function setupHero() {
                 const when = shortDate(parseIso(prev.date));
                 const what = best ? `best set ${best.n} ${best.w > 0 ? `${trimNum(best.w)} ${best.unit} × ${best.r}` : `× ${best.r}`}`
                     : `${Number(prev.exercises) > 0 ? `${Number(prev.exercises)} exercise${Number(prev.exercises) === 1 ? "" : "s"} done` : "finished"}`;
-                lastLine = `<p class="home-next-last"><strong>Last time</strong> <span class="home-next-last-date">${escapeHtml(when)}</span> · ${escapeHtml(what)}</p>`;
+                // Back after two weeks or more without any finished workout: a gentle "Ease back in" note
+                const latest = finishedSessions().map((x) => x && x.date).filter((d) => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d) && d <= isoDate(new Date())).sort().pop() || prev.date;
+                const gap = Math.round((parseIso(isoDate(new Date())) - parseIso(latest)) / 864e5);
+                const ease = gap >= 15
+                    ? `<span class="home-next-ease"><strong>Ease back in:</strong> it's been ${gap >= 21 ? `${Math.floor(gap / 7)} weeks` : `${gap} days`}, so start about 10% lighter and build back up over a session or two.</span>`
+                    : "";
+                lastLine = `<p class="home-next-last"><strong>Last time</strong> <span class="home-next-last-date">${escapeHtml(when)}</span> · ${escapeHtml(what)}${ease}</p>`;
             }
         }
         const h1 = document.querySelector(".hero-copy h1"), who = getProfile().name;

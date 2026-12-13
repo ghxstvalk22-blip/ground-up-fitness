@@ -2,6 +2,10 @@
 
 Newest changes first. Each daily update adds an entry here.
 
+## 2026-12-13
+
+- **A gentle "Ease back in" note after time off.** When you come back to the home page after more than two weeks without finishing a workout, the "Last time" line on the Up next card now adds a short note, for example "Ease back in: it's been 3 weeks, so start about 10% lighter and build back up over a session or two." Why: after a break your muscles and joints need a session or two to get used to heavy weights again, and jumping straight back to your old numbers is a common way to get very sore or tweak something. If you've trained in the last two weeks, nothing extra shows. This was on the ideas list.
+
 ## 2026-12-12
 
 - **See what you did last time, right on the home page.** When you come back to the home page, the Up next card now has a small "Last time" line for today's workout day: the date you last finished that same day and your best set from it, for example "Last time Dec 9 · best set Bench press 145 lb × 6". Weighted sets count first (the heaviest for its reps); if the day was all bodyweight, it shows your most reps. Why: knowing the number to beat before you leave for the gym makes the workout feel like a step forward, not a guess. It only shows once you've tapped Finish workout on that day before. This was on the ideas list.

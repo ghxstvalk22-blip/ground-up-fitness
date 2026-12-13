@@ -25,7 +25,8 @@ From the 2026-10-13 phone walkthroughs (four testers playing real gym-goers), st
 - [ ] Show "Light week" on the Your plan bar and the My progress dashboard when the current week is a light week.
 - [ ] Up next card: when the week is done, show which day starts next week and when.
 - [ ] Home page "Last time" line: tap it to see every set from that session (a small list that opens in place).
-- [ ] Home page "Last time" line: when it was more than two weeks ago, a short "Ease back in" note suggesting a little less weight.
+- [ ] Log sets form: after two weeks or more off, the same "Ease back in" note at the top, with a one-tap "Use 10% less" for the first set.
+- [ ] My progress dashboard: a "Welcome back" line after a long break, with how long it has been and the plan day you're on.
 
 - [ ] Your best lifts: tap a lift to see its heaviest set from each session as a small list or chart.
 - [ ] Swap list: a small "Show more" to reveal other equipment for the same muscle (handy when a machine is taken).
@@ -67,6 +68,7 @@ From the 2026-10-13 phone walkthroughs (four testers playing real gym-goers), st
 (Nothing yet.)
 
 ## Done
+- [x] 2026-12-13: Home page "Last time" line: a short "Ease back in" note (start about 10% lighter, build back up over a session or two) when your last finished workout was more than two weeks ago.
 - [x] 2026-12-12: Home page Up next card: a small "Last time" line with the date of your last finished session of that day and its best set (heaviest by estimated max; bodyweight moves by most reps).
 - [x] 2026-12-11: Home page Up next card: a one-line "Plan says" for the day's first big lift (not done yet) when its weight stays or drops next time, with the weight and the same reason as the log form, Lifts tab and What's next card.
 - [x] 2026-12-10: What's next card (after Finish workout): big lifts whose next target stays or drops show a short "Plan says" line under it in the Next time list, the same reason the log form and Lifts tab give.
