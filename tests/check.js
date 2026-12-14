@@ -1933,6 +1933,35 @@ async function openPage(browser, file, viewport, hash = "") {
             await benchRow.locator("[data-log]").click();
             const why = (await benchRow.locator(".log-why").textContent().catch(() => "")).replace(/\s+/g, " ");
             check(/^Plan says: stay until you get 6 reps on every set\.$/.test(why.trim()) && await benchRow.locator(".log-why").isVisible() && await benchRow.locator(".log-beat:not(.log-why)").count() === 0, `a big lift's log form says why its target stays (${why.slice(0, 100)})`);
+            check(await benchRow.locator(".log-ease").count() === 0, "no Ease back in note on the log form when the last workout was days ago");
+            // Back after more than two weeks off: the log form says to ease back in, with a one-tap lighter set 1
+            const shiftDays = async (n) => {
+                await page.evaluate((n) => {
+                    const d = new Date(); d.setDate(d.getDate() - n);
+                    const date = d.toISOString().slice(0, 10);
+                    const log = JSON.parse(localStorage.getItem("gu-log")); log["Bench press"][0].date = date;
+                    localStorage.setItem("gu-log", JSON.stringify(log));
+                    localStorage.setItem("gu-sessions", JSON.stringify([{ date, names: ["Bench press"] }]));
+                }, n);
+                await page.reload({ waitUntil: "load" });
+                await page.waitForTimeout(400);
+            };
+            await shiftDays(24);
+            await benchRow.locator("[data-log]").click();
+            const easeNote = (await benchRow.locator(".log-ease").textContent().catch(() => "")).replace(/\s+/g, " ").trim();
+            check(/^Ease back in: it's been 3 weeks, so start about 10% lighter and build back up over a session or two\. Use 10% less/.test(easeNote) && await benchRow.locator(".log-ease").isVisible(), `the log form says to ease back in after weeks off (${easeNote.slice(0, 120)})`);
+            const easeUse = benchRow.locator(".log-ease [data-beat-use]");
+            const ew0 = await benchRow.locator('.log-form input[name="w"]').evaluateAll((els) => els.map((i) => i.value));
+            await easeUse.click();
+            const ew1 = await benchRow.locator('.log-form input[name="w"]').evaluateAll((els) => els.map((i) => i.value));
+            const est1 = await benchRow.locator(".log-form .log-status").textContent();
+            check(ew0[0] === "145" && ew1[0] === "130" && ew1.slice(1).every((v) => v === "145") && /Set 1 is now 130 lb, about 10% lighter\. If it moves well, go back to 145 lb on the next sets/.test(est1) && /Undo/.test(await easeUse.textContent()), `"Use 10% less" puts 130 lb in set 1 only (${ew1.join(",")}; ${est1})`);
+            if (viewport.width <= 400) { const h = (await easeUse.boundingBox() || {}).height || 0; check(h >= 44, `"Use 10% less" is at least 44px tall on phones (${h})`); }
+            await benchRow.locator(".log-ease").screenshot({ path: path.join(SHOTS, `${name}-log-ease.png`) });
+            await easeUse.click();
+            const ew2 = await benchRow.locator('.log-form input[name="w"]').evaluateAll((els) => els.map((i) => i.value));
+            check(ew2.join(",") === ew0.join(",") && /Use 10% less/.test(await easeUse.textContent()), `Undo puts set 1 back to the planned weight (${ew2.join(",")})`);
+            await shiftDays(3);
             // The home page's Up next card gives the same reason for the day's first big lift
             await page.evaluate(() => localStorage.setItem("gu-last-plan", JSON.stringify({ goal: "custom", days: 1 })));
             await page.goto(url("index.html"), { waitUntil: "load" });

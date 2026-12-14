@@ -2,6 +2,10 @@
 
 Newest changes first. Each daily update adds an entry here.
 
+## 2026-12-14
+
+- **"Ease back in" on the Log sets form, with a one-tap lighter first set.** After more than two weeks without finishing a workout, opening Log sets on a weighted exercise now shows the same note as the home page ("Ease back in: it's been 3 weeks, so start about 10% lighter and build back up over a session or two.") with a **Use 10% less** button. Tapping it puts a weight about 10% lighter (rounded to weights you can actually load, never below the empty bar) in set 1 only, so you can feel it out; if it moves well, go back to the planned weight for the next sets. Tap Undo to put it back. Why: the reminder is most useful right where you type the weight, and one tap is easier than doing the math between sets. The "Beat your best" push stays hidden while you're easing back in. This was on the ideas list.
+
 ## 2026-12-13
 
 - **A gentle "Ease back in" note after time off.** When you come back to the home page after more than two weeks without finishing a workout, the "Last time" line on the Up next card now adds a short note, for example "Ease back in: it's been 3 weeks, so start about 10% lighter and build back up over a session or two." Why: after a break your muscles and joints need a session or two to get used to heavy weights again, and jumping straight back to your old numbers is a common way to get very sore or tweak something. If you've trained in the last two weeks, nothing extra shows. This was on the ideas list.

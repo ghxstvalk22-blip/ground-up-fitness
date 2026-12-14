@@ -2383,6 +2383,12 @@ function checkCardioRecord(entry) {
    Like the Log tab: lifting counts once you tap Finish workout (a gu-sessions entry
    for that day that includes the exercise). Cardio counts when it's logged. */
 const finishedSessions = () => (store.get("gu-sessions", []) || []).filter((x) => x && typeof x.date === "string");
+// Days since the last finished workout (null if none yet); 15 or more means "ease back in"
+function daysSinceLastWorkout() {
+    const today = isoDate(new Date());
+    const latest = finishedSessions().map((x) => x.date).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d) && d <= today).sort().pop();
+    return latest ? Math.round((parseIso(today) - parseIso(latest)) / 864e5) : null;
+}
 function isFinishedEntry(name, date, sessions = finishedSessions()) {
     return sessions.some((x) => x.date === date && (!Array.isArray(x.names) || x.names.includes(name)));
 }
@@ -3227,7 +3233,17 @@ function setupPrograms() {
             </div>`).join("");
         // Smaller lifts: when today's weight is your heaviest set, set 1 is the one to beat (same step as the Lifts tab)
         const best = target && !target.first && target.weight > 0 ? smallLiftBest(x.name, unit) : null;
-        const beat = best && best.w === target.weight
+        // Back after two weeks or more off: the same "Ease back in" note as the home page, with a one-tap lighter set 1
+        const gap = target && !target.first && target.weight > 0 ? daysSinceLastWorkout() : null;
+        let ease = "";
+        if (gap !== null && gap >= 15) {
+            const bar = equipOf(x.name) === "barbell" ? (unit === "kg" ? 20 : 45) : 0;
+            let lighter = loadableDrop(x.name, unit, target.weight, 0.9, false);
+            if (bar && target.weight >= bar) lighter = Math.max(lighter, bar);
+            const reps = target.reps || dose.high || dose.low || "";
+            ease = `<p class="log-beat log-ease"><strong>Ease back in:</strong> it's been ${gap >= 21 ? `${Math.floor(gap / 7)} weeks` : `${gap} days`}, so start about 10% lighter and build back up over a session or two.${lighter < target.weight ? ` <button type="button" class="chip log-beat-use" data-beat-use="${trimNum(lighter)}" data-beat-reps="${reps}" data-ease="1">Use 10% less<span class="visually-hidden">: put ${trimNum(lighter)} ${unit} in set 1</span></button>` : ""}</p>`;
+        }
+        const beat = !ease && best && best.w === target.weight
             ? `<p class="log-beat"><strong>Beat your best on set 1:</strong> ${trimNum(best.step.w)} × ${best.step.r}${best.step.more ? ` or ${trimNum(best.w)} × ${best.step.more}` : ""}. Your heaviest set so far is ${trimNum(best.w)} ${unit}${each ? " each" : ""} × ${best.r}. Go for it only while your form stays solid. <button type="button" class="chip log-beat-use" data-beat-use="${trimNum(best.step.w)}" data-beat-reps="${best.step.r}">Use it<span class="visually-hidden">: put ${trimNum(best.step.w)} ${unit} in set 1</span></button></p>`
             : "";
         // Big lifts: when the target stays or drops, say why (same "Plan says" note as the Lifts tab)
@@ -3237,7 +3253,7 @@ function setupPrograms() {
         return `
             <form class="log-form" id="log-${key}" data-exercise="${escapeHtml(x.name)}" data-plan="${dose.sets || 0}|${dose.low || 0}|${dose.high || dose.low || 0}" hidden novalidate>
                 <div class="log-date"><label>Date <input type="date" name="date" value="${isoDate(new Date())}" max="${isoDate(new Date())}"></label></div>
-                ${beat}${why}${rows}
+                ${ease}${beat}${why}${rows}
                 <p class="log-help">Tap <strong>&#10003;</strong> after each set: it fills in the target reps (change them if you did fewer) and starts your rest. ${each ? "Weight is for one dumbbell. " : ""}Change set 1's weight and the rest follow.</p>
                 <div class="log-buttons">
                     <button type="submit" class="btn btn-primary btn-compact">Save sets</button>
@@ -3747,7 +3763,7 @@ function setupPrograms() {
                 w.value = beatUse.dataset.prevW || "";
                 r.placeholder = beatUse.dataset.prevR || "";
                 beatUse.dataset.used = "";
-                beatUse.firstChild.textContent = "Use it";
+                beatUse.firstChild.textContent = beatUse.dataset.ease ? "Use 10% less" : "Use it";
                 if (status) status.textContent = "Set 1 is back to your planned weight.";
             } else {
                 beatUse.dataset.prevW = w.value;
@@ -3756,7 +3772,9 @@ function setupPrograms() {
                 r.placeholder = beatUse.dataset.beatReps;
                 beatUse.dataset.used = "1";
                 beatUse.firstChild.textContent = "Undo";
-                if (status) status.textContent = `Set 1 is now ${beatUse.dataset.beatUse} ${unitText.trim()} for ${beatUse.dataset.beatReps} reps. The other sets stay the same.`;
+                if (status) status.textContent = beatUse.dataset.ease
+                    ? `Set 1 is now ${beatUse.dataset.beatUse} ${unitText.trim()}, about 10% lighter. If it moves well, go back to ${beatUse.dataset.prevW} ${unitText.trim()} on the next sets; if not, stay lighter today.`
+                    : `Set 1 is now ${beatUse.dataset.beatUse} ${unitText.trim()} for ${beatUse.dataset.beatReps} reps. The other sets stay the same.`;
             }
             // Later edits to set 1 shouldn't pull the other sets along to the heavier weight
             w.dataset.was = w.value;
