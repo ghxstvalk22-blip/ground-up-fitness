@@ -83,6 +83,7 @@ const FEATURES = [
     setupWeighIn,
     setupDashboard,
     setupResetProgress,
+    setupImportLog,
     setupAccount,
     setupTools,
     setupPrWarmup,
@@ -158,7 +159,8 @@ const SITE_NAV = [
         ["Should women train differently?", "", "basics.html#faq-women"],
         ["Use it like an app on your phone", "", "basics.html#faq-app"],
         ["Who can see my logs?", "", "basics.html#faq-privacy"],
-        ["Clear my progress", "Start over: delete logs, records, or settings", "me.html#reset-progress"]
+        ["Clear my progress", "Start over: delete logs, records, or settings", "me.html#reset-progress"],
+        ["Add from a file", "Bring a downloaded workout log to this phone", "me.html#import-log"]
     ] },
     { label: "Contact", href: "contact.html", page: "contact", items: [
         ["Send a message", "Any question at all", "contact.html#contact-general"],
@@ -10690,6 +10692,206 @@ function setupResetProgress() {
     render();
 }
 
+/* =========================================================
+   FEATURE: Add from a file (My progress, You tab)
+   Reads a CSV made by "Download everything" or the Plans page's log
+   download and adds what's missing to this device. The file never leaves
+   the device. Anything already here stays as it is, so adding the same
+   file twice changes nothing. Only library exercises, real dates, and
+   sensible numbers get in.
+   ========================================================= */
+// CSV text -> rows of cells. Handles quotes, and the semicolons or tabs some spreadsheet apps save with
+function parseCsv(text) {
+    const src = String(text).replace(/^﻿/, "");
+    const first = src.split(/\r?\n/, 1)[0];
+    const sep = [",", ";", "\t"].sort((a, b) => first.split(b).length - first.split(a).length)[0];
+    const rows = [];
+    let row = [], cell = "", quoted = false;
+    const endRow = () => { row.push(cell); cell = ""; if (row.some((c) => c.trim())) rows.push(row); row = []; };
+    for (let i = 0; i < src.length; i++) {
+        const ch = src[i];
+        if (quoted) {
+            if (ch !== '"') cell += ch;
+            else if (src[i + 1] === '"') { cell += '"'; i++; }
+            else quoted = false;
+        } else if (ch === '"') quoted = true;
+        else if (ch === sep) { row.push(cell); cell = ""; }
+        else if (ch === "\n") endRow();
+        else if (ch !== "\r") cell += ch;
+    }
+    endRow();
+    return rows;
+}
+// Checks every row: { lifts: [{ name, date, unit, sets }], cardio, weights, skipped, badDates }, or null if it isn't our file
+function readLogCsv(text) {
+    const rows = parseCsv(text);
+    const head = (rows.shift() || []).map((h) => h.trim().toLowerCase());
+    const col = (...names) => head.findIndex((h) => names.includes(h));
+    const at = { type: col("type"), date: col("date"), name: col("name", "exercise"), set: col("set"), w: col("weight"), unit: col("unit"), r: col("reps"), min: col("minutes"), dist: col("distance"), effort: col("effort") };
+    if ([at.date, at.name, at.w, at.unit, at.r].some((i) => i < 0)) return null;
+    const today = isoDate(new Date());
+    const names = new Map(Object.keys(EXERCISES).map((n) => [n.toLowerCase(), n]));
+    const out = { lifts: [], cardio: [], weights: [], skipped: 0, badDates: 0 };
+    const lifts = new Map(), weights = new Map();
+    rows.forEach((row) => {
+        const get = (k) => (at[k] < 0 ? "" : String(row[at[k]] || "").trim());
+        const num = (k) => Number(get(k).replace(",", "."));
+        const date = get("date"), unit = get("unit").toLowerCase(), type = at.type < 0 ? "lift" : get("type").toLowerCase();
+        if (!/^20\d{2}-\d{2}-\d{2}$/.test(date) || isoDate(parseIso(date)) !== date) { out.skipped++; out.badDates++; return; }
+        if (date > today) { out.skipped++; return; }
+        const name = names.get(get("name").toLowerCase());
+        if (type === "lift") {
+            const w = num("w"), r = num("r");
+            if (!name || !["lb", "kg"].includes(unit) || !(w >= 0 && w <= (unit === "kg" ? 700 : 1500)) || !(Number.isInteger(r) && r > 0 && r <= 100)) { out.skipped++; return; }
+            const key = `${date}|${name}`;
+            if (!lifts.has(key)) lifts.set(key, { name, date, unit, sets: [] });
+            const entry = lifts.get(key);
+            if (entry.unit !== unit || entry.sets.length >= 50) { out.skipped++; return; }
+            entry.sets.push({ w, r, n: num("set") || 0 });
+        } else if (type === "cardio") {
+            const minutes = num("min"), distance = num("dist"), effort = num("effort");
+            const activity = name && isCardio(name) ? name : get("name").toLowerCase() === "other cardio" ? "Other cardio" : "";
+            if (!activity || !(minutes > 0 && minutes <= 1440) || !(distance >= 0 && distance <= 1000)) { out.skipped++; return; }
+            out.cardio.push({ date, activity, minutes, distance, dunit: unit === "km" ? "km" : "mi", effort: effort >= 0 && effort <= 10 ? effort : 0 });
+        } else if (type === "bodyweight") {
+            const w = num("w"), kg = unit === "kg" ? w : w / 2.20462;
+            if (!["lb", "kg"].includes(unit) || !(kg >= 30 && kg <= 350)) { out.skipped++; return; }
+            weights.set(date, { date, w, unit });
+        } else out.skipped++;
+    });
+    // Sets go back in the order you did them, even if a spreadsheet re-sorted the rows
+    out.lifts = [...lifts.values()].map((e) => ({ ...e, sets: e.sets.sort((a, b) => a.n - b.n).map(({ w, r }) => ({ w, r })) }));
+    out.weights = [...weights.values()];
+    return out;
+}
+// Only what this device doesn't have yet
+function newFromFile(data) {
+    const log = getLog();
+    const lifts = data.lifts.filter((e) => !(Array.isArray(log[e.name]) ? log[e.name] : []).some((x) => x && x.date === e.date));
+    // Two identical walks on one day are both real, so match them one for one
+    const key = (c) => [c.date, c.activity, Number(c.minutes), Number(c.distance) || 0].join("|");
+    const have = new Map();
+    getCardio().forEach((c) => have.set(key(c), (have.get(key(c)) || 0) + 1));
+    const cardio = data.cardio.filter((c) => {
+        const left = have.get(key(c)) || 0;
+        if (left) have.set(key(c), left - 1);
+        return !left;
+    });
+    const weighed = new Set(weighIns("lb").map((x) => x.date));
+    return { lifts, cardio, weights: data.weights.filter((w) => !weighed.has(w.date)) };
+}
+
+function setupImportLog() {
+    const box = document.getElementById("import-log");
+    if (!box || typeof EXERCISES !== "object") return;
+    const input = document.getElementById("import-file"), pick = document.getElementById("import-pick");
+    const confirmBox = document.getElementById("import-confirm"), confirmText = document.getElementById("import-confirm-text");
+    const status = document.getElementById("import-status");
+    const KEYS = [LOG_KEY, "gu-sessions", CARDIO_KEY, "gu-weights", PROFILE_KEY];
+    let data = null, undo = null, busy = false;
+    const plural = (n, one, many = `${one}s`) => `${fmt(n)} ${n === 1 ? one : many}`;
+    const listed = (bits) => (bits.length > 1 ? `${bits.slice(0, -1).join(", ")} and ${bits[bits.length - 1]}` : bits[0]);
+    const describe = (add) => listed([
+        add.lifts.length && `${plural(new Set(add.lifts.map((e) => e.date)).size, "day")} of lifting (${plural(add.lifts.reduce((n, e) => n + e.sets.length, 0), "set")})`,
+        add.cardio.length && plural(add.cardio.length, "cardio session"),
+        add.weights.length && plural(add.weights.length, "weigh-in")
+    ].filter(Boolean));
+    const sizeOf = (add) => add.lifts.length + add.cardio.length + add.weights.length;
+    const say = (msg) => { status.textContent = msg; };
+    function close() { data = null; confirmBox.hidden = true; pick.hidden = false; }
+    const changed = () => { busy = true; window.dispatchEvent(new CustomEvent("logchange", { detail: { imported: true } })); busy = false; };
+    function putBack(snapshot) {
+        Object.entries(snapshot).forEach(([k, v]) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* ignore */ } });
+    }
+
+    pick.addEventListener("click", () => input.click());
+    input.addEventListener("change", async () => {
+        const file = input.files && input.files[0];
+        if (!file) return;
+        undo = null;
+        say("");
+        let text = null;
+        try { if (file.size <= 5e6) text = await file.text(); } catch (e) { /* handled below */ }
+        input.value = ""; // so the same file can be picked again
+        if (text === null) { say("That file couldn't be opened. Pick the CSV file you downloaded from this site."); return; }
+        const found = readLogCsv(text);
+        if (!found) { say("That doesn't look like a workout log from this site. Pick the CSV file you got from Download everything."); return; }
+        const total = sizeOf(found);
+        if (!total) {
+            say(found.badDates ? "The dates in this file were changed, probably by a spreadsheet app. Download a fresh copy and pick that one without opening it first." : "There's nothing in this file to add.");
+            return;
+        }
+        const add = newFromFile(found), n = sizeOf(add);
+        if (!n) { say("Everything in this file is already here, so there's nothing to add."); return; }
+        data = found;
+        const dates = [...add.lifts, ...add.cardio, ...add.weights].map((e) => e.date).sort();
+        const day = (iso) => parseIso(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+        const from = day(dates[0]), to = day(dates[dates.length - 1]);
+        confirmText.innerHTML = `<strong>Add ${escapeHtml(describe(add))}?</strong> ${escapeHtml(from === to ? `From ${from}.` : `From ${from} to ${to}.`)}${n < total ? " Anything already on this device stays as it is." : ""}${found.skipped ? ` ${escapeHtml(plural(found.skipped, "line"))} couldn't be read and will be left out.` : ""}`;
+        confirmBox.hidden = false;
+        pick.hidden = true;
+        confirmText.focus();
+    });
+    document.getElementById("import-no").addEventListener("click", () => { close(); pick.focus(); });
+    document.getElementById("import-yes").addEventListener("click", () => {
+        if (!data) return;
+        const add = newFromFile(data), unit = getProfile().unit, snapshot = {};
+        KEYS.forEach((k) => { try { snapshot[k] = localStorage.getItem(k); } catch (e) { snapshot[k] = null; } });
+
+        if (add.lifts.length) {
+            const log = getLog(), days = new Map();
+            add.lifts.forEach((e) => {
+                log[e.name] = (Array.isArray(log[e.name]) ? log[e.name] : []).concat({ date: e.date, unit: e.unit, sets: e.sets });
+                if (!days.has(e.date)) days.set(e.date, []);
+                days.get(e.date).push(e);
+            });
+            store.set(LOG_KEY, log);
+            // My progress only counts finished workouts, so each day comes in as one
+            const sessions = finishedSessions();
+            days.forEach((list, date) => {
+                const sets = list.flatMap((e) => e.sets.map((st) => ({ r: st.r, v: toUnit(st.w, e.unit, unit) * st.r })));
+                sessions.push({ date, plan: "logged", planName: "Added from a file", days: 0, day: -1, title: "Logged workout", names: list.map((e) => e.name), exercises: list.length, sets: sets.length, reps: sets.reduce((t, st) => t + st.r, 0), volume: Math.round(sets.reduce((t, st) => t + st.v, 0)), unit });
+            });
+            sessions.sort((a, b) => a.date.localeCompare(b.date));
+            store.set("gu-sessions", sessions);
+        }
+        if (add.cardio.length) store.set(CARDIO_KEY, getCardio().concat(add.cardio));
+        if (add.weights.length) {
+            const all = store.get("gu-weights", []);
+            store.set("gu-weights", (Array.isArray(all) ? all : []).concat(add.weights));
+            syncBodyweight();
+        }
+        const left = newFromFile(data);
+        const saved = !sizeOf(left) && add.lifts.every((e) => isFinishedEntry(e.name, e.date));
+        close();
+        if (!saved) {
+            // Storage full or blocked: leave things exactly as they were
+            putBack(snapshot);
+            say("This couldn't be saved. Your browser's storage is full or turned off, so nothing was changed.");
+            pick.focus();
+            return;
+        }
+        undo = snapshot;
+        changed();
+        status.innerHTML = `Added ${escapeHtml(describe(add))}. <button type="button" class="text-button" id="import-undo">Undo</button>`;
+        document.getElementById("import-undo").focus();
+    });
+    status.addEventListener("click", (e) => {
+        if (!e.target.closest("#import-undo") || !undo) return;
+        putBack(undo);
+        undo = null;
+        changed();
+        say("Taken back out. Everything is the way it was.");
+        pick.focus();
+    });
+    // Undo puts the old log back whole, so it goes away once something else is saved
+    ["logchange", "profilechange"].forEach((ev) => window.addEventListener(ev, () => {
+        if (busy || !undo) return;
+        undo = null;
+        say("");
+    }));
+}
+
 function loadScript(src) {
     return new Promise((resolve, reject) => {
         const s = document.createElement("script");
@@ -10731,7 +10933,7 @@ function setupAccount() {
         if (card) card.innerHTML = `
             <div class="account-box">
                 <h2 class="me-h2">Account</h2>
-                <p>Everything you log is saved on this device only, so nothing is sent anywhere. Accounts that sync between your phone and computer are coming soon. Until then, use <strong>Download everything</strong> just below to keep a backup.</p>
+                <p>Everything you log is saved on this device only, so nothing is sent anywhere. Accounts that sync between your phone and computer are coming soon. Until then, use <strong>Download everything</strong> just below to keep a backup, and <strong>Add from a file</strong> to bring it to another phone or computer.</p>
             </div>`;
         return;
     }

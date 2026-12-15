@@ -1694,7 +1694,9 @@ a.week-light-btn { display: inline-flex; align-items: center; text-decoration: n
 .reset-item.is-empty { opacity: 0.55; cursor: default; }
 .reset-confirm { margin-top: 12px; padding: 14px; background-color: var(--paper); border-left: 4px solid var(--volt); }
 .reset-confirm p:focus { outline: none; }
-#reset-status .text-button { margin-left: 8px; min-height: 44px; }
+#reset-status .text-button, #import-status .text-button { margin-left: 8px; min-height: 44px; }
+#import-log .text-button { min-height: 44px; }
+#import-status { color: var(--ink); }
 
 /* How-to dialog */
 .howto {

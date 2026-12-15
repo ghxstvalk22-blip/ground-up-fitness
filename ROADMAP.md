@@ -14,7 +14,6 @@ From the 2026-10-13 phone walkthroughs (four testers playing real gym-goers), st
 
 ## Ideas
 
-- [ ] Import a downloaded workout log (CSV) so people can move to a new phone. Export already exists.
 - [ ] More exercise variety: add guides for more machine and cable variations so the weekly rotation has even more options.
 - [ ] Muscle map: link each muscle to a ready-made plan that focuses on it, and let people pick muscles to build a custom workout.
 - [ ] Tiered strength (GZCLP): a 3-day option that rotates through the 4 workouts, like the original.
@@ -61,6 +60,8 @@ From the 2026-10-13 phone walkthroughs (four testers playing real gym-goers), st
 - [ ] Lifts tab: mark a smaller lift's row with a small "New best" tag for a few days after the heaviest set goes up.
 - [ ] Log form: keep the "Use it" choice when the page reloads mid-workout (today's draft already keeps the weight; the target reps hint could come back too).
 - [ ] Log sets form: when easing back in, a short "Lighter on purpose" note on the saved set so next time's target isn't lowered by the easier session.
+- [ ] Download everything: include your plan and settings too, so moving to a new phone brings your whole setup, not just your logs.
+- [ ] Workout history only remembers the last 200 finished workouts (about a year of training 4 days a week). Keep more, so older days don't drop off the Log tab.
 - [ ] What's next card (after Finish workout): list any "New best!" sets from today's smaller lifts, so they're celebrated again at the end.
 
 ## Blocked
@@ -68,6 +69,7 @@ From the 2026-10-13 phone walkthroughs (four testers playing real gym-goers), st
 (Nothing yet.)
 
 ## Done
+- [x] 2026-12-15: My progress → You: "Add from a file" brings a downloaded workout log (CSV) onto a new phone or into the Home Screen app. It shows what it found first, skips days already there, and has Undo.
 - [x] 2026-12-14: Log sets form: after more than two weeks off, the same "Ease back in" note at the top, with a one-tap "Use 10% less" that puts a lighter weight (loadable, never below the empty bar) in set 1. Tap Undo to put it back.
 - [x] 2026-12-13: Home page "Last time" line: a short "Ease back in" note (start about 10% lighter, build back up over a session or two) when your last finished workout was more than two weeks ago.
 - [x] 2026-12-12: Home page Up next card: a small "Last time" line with the date of your last finished session of that day and its best set (heaviest by estimated max; bodyweight moves by most reps).

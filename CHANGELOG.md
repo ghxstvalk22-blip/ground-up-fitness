@@ -2,6 +2,10 @@
 
 Newest changes first. Each daily update adds an entry here.
 
+## 2026-12-15
+
+- **Move your workout log to a new phone.** My progress → **You** now has an **Add from a file** box. On your old phone tap **Download everything**, send that file to the new phone, then tap **Choose a file** and pick it. Before anything changes, it tells you what it found, for example "Add 42 days of lifting (610 sets), 12 cardio sessions and 8 weigh-ins?" Days already on the phone keep their own numbers, adding the same file twice changes nothing, and there's an **Undo** right after. The file is read on the phone and isn't sent anywhere. Why: you could download your log but had no way to put it back, so a new phone meant starting from zero. It also helps iPhone users moving from Safari to the Home Screen app, which keep separate logs. Plans and settings aren't in the file yet. This was on the ideas list.
+
 ## 2026-12-14
 
 - **"Ease back in" on the Log sets form, with a one-tap lighter first set.** After more than two weeks without finishing a workout, opening Log sets on a weighted exercise now shows the same note as the home page ("Ease back in: it's been 3 weeks, so start about 10% lighter and build back up over a session or two.") with a **Use 10% less** button. Tapping it puts a weight about 10% lighter (rounded to weights you can actually load, never below the empty bar) in set 1 only, so you can feel it out; if it moves well, go back to the planned weight for the next sets. Tap Undo to put it back. Why: the reminder is most useful right where you type the weight, and one tap is easier than doing the math between sets. The "Beat your best" push stays hidden while you're easing back in. This was on the ideas list.

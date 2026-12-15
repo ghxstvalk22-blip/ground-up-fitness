@@ -24,10 +24,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
-    <script src="splash.js?v=20261214-1"></script>
-    <link rel="stylesheet" href="styles.css?v=20261214-1">
-    <script src="exercises.js?v=20261214-1" defer></script>
-    <script src="script.js?v=20261214-1" defer></script>
+    <script src="splash.js?v=20261215-1"></script>
+    <link rel="stylesheet" href="styles.css?v=20261215-1">
+    <script src="exercises.js?v=20261215-1" defer></script>
+    <script src="script.js?v=20261215-1" defer></script>
 </head>
 
 <body data-page="me">
@@ -159,6 +159,20 @@
             <div class="progress-actions">
                 <button class="btn btn-small" type="button" id="export-all">Download everything (CSV)</button>
                 <button class="text-button" type="button" id="delete-all">Delete everything on this device</button>
+            </div>
+            <div class="reset-panel" id="import-log">
+                <h3>Add from a file</h3>
+                <p>New phone, or switching to the Home Screen app? Tap Download everything on the old one, send the file to this one, then pick it here. It adds your lifts, cardio, and bodyweight. Plans and settings aren't in the file.</p>
+                <button class="btn btn-small" type="button" id="import-pick">Choose a file (CSV)</button>
+                <input type="file" id="import-file" accept=".csv,text/csv,text/comma-separated-values,text/plain,application/vnd.ms-excel" aria-label="Workout log file (CSV)" hidden>
+                <div class="reset-confirm" id="import-confirm" hidden>
+                    <p id="import-confirm-text" tabindex="-1"></p>
+                    <div class="progress-actions">
+                        <button class="btn btn-small btn-primary" type="button" id="import-yes">Yes, add it</button>
+                        <button class="text-button" type="button" id="import-no">Cancel</button>
+                    </div>
+                </div>
+                <p class="log-status" id="import-status" role="status"></p>
             </div>
             <form class="reset-panel" id="reset-progress" novalidate>
                 <h3>Clear my progress</h3>

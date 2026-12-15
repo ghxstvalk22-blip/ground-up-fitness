@@ -1685,6 +1685,71 @@ async function openPage(browser, file, viewport, hash = "") {
             await page.close();
         }
 
+        // Add from a file: a downloaded log comes back in on another device
+        {
+            const { page, errors } = await openPage(browser, "me.html", viewport);
+            const d = (k) => { const x = new Date(); x.setDate(x.getDate() - k); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`; };
+            const pickFile = async (text) => {
+                await page.setInputFiles("#import-file", { name: "log.csv", mimeType: "text/csv", buffer: Buffer.from(text) });
+                await page.locator("#import-confirm:not([hidden]), #import-status:not(:empty)").first().waitFor(); // not waitForFunction: the page's security policy blocks it
+            };
+            // Fill a first device and download everything
+            await page.evaluate(([a, b]) => {
+                localStorage.clear();
+                store.set("gu-log", { "Bench press": [{ date: a, unit: "lb", sets: [{ w: 135, r: 8 }, { w: 140, r: 6 }] }, { date: b, unit: "lb", sets: [{ w: 145, r: 6 }] }], "Push-up": [{ date: a, unit: "lb", sets: [{ w: 0, r: 15 }] }] });
+                store.set("gu-cardio", [1, 2].map(() => ({ date: a, activity: "Brisk walk", minutes: 20, distance: 1.2, dunit: "mi", effort: 4 })));
+                store.set("gu-weights", [{ date: a, w: 181.5, unit: "lb" }]);
+            }, [d(9), d(2)]);
+            await page.reload();
+            await page.click('[data-me-go="you"]');
+            const [dl] = await Promise.all([page.waitForEvent("download"), page.click("#export-all")]);
+            const csv = fs.readFileSync(await dl.path(), "utf8");
+            await pickFile(csv);
+            check(/already here/.test(await page.locator("#import-status").textContent()) && !(await page.locator("#import-confirm").isVisible()), "adding your own file back changes nothing");
+            // A second device that already has one of those days with different numbers
+            await page.evaluate((b) => { localStorage.clear(); store.set("gu-log", { "Bench press": [{ date: b, unit: "lb", sets: [{ w: 150, r: 5 }] }] }); }, d(2));
+            await page.goto(url("me.html", "#import-log"));
+            await page.reload();
+            await page.waitForTimeout(300);
+            check(await page.locator("#import-pick").isVisible() && await page.locator("#import-pick").evaluate((b) => innerWidth > 700 || b.getBoundingClientRect().height >= 44), "a link to Add from a file opens the You tab, with a button big enough to tap");
+            await pickFile(csv);
+            const ask = await page.locator("#import-confirm-text").textContent();
+            check(/1 day of lifting \(3 sets\), 2 cardio sessions and 1 weigh-in/.test(ask) && /stays as it is/.test(ask) && await page.evaluate(() => getCardio().length === 0), `Add from a file says what it found before adding anything (${ask})`);
+            await page.locator("#my-data").screenshot({ path: path.join(SHOTS, `${name}-import.png`) });
+            await page.click("#import-yes");
+            const got = await page.evaluate(([a, b]) => ({ old: logFor("Bench press").find((e) => e.date === a), kept: logFor("Bench press").find((e) => e.date === b).sets, push: logFor("Push-up").length, cardio: getCardio(), weights: weighIns("lb"), done: isFinishedEntry("Bench press", a), bw: getProfile().bodyweight }), [d(9), d(2)]);
+            check(JSON.stringify(got.old.sets) === '[{"w":135,"r":8},{"w":140,"r":6}]' && got.push === 1 && got.cardio.length === 2 && got.cardio[0].distance === 1.2 && got.weights.length === 1 && Number(got.bw) === 181.5, "lifts, cardio and bodyweight all come across");
+            check(got.kept.length === 1 && got.kept[0].w === 150, "a day already on this device keeps its own numbers");
+            check(got.done, "added lifting days count as finished workouts");
+            await page.evaluate(() => { document.documentElement.dataset.theme = "dark"; });
+            await page.locator("#my-data").screenshot({ path: path.join(SHOTS, `${name}-import-dark.png`) });
+            await page.click('[data-me-go="log"]');
+            check(/Push-up/.test(await page.locator("#log-days").textContent()), "added days show in the Log tab right away");
+            await page.click('[data-me-go="you"]');
+            await page.click("#import-undo");
+            check(await page.evaluate(() => getCardio().length === 0 && weighIns("lb").length === 0 && finishedSessions().length === 0 && logFor("Push-up").length === 0 && logFor("Bench press").length === 1), "Undo takes everything from the file back out");
+            // The other download (Plans page) works too; odd lines are left out, and nothing in the file runs
+            await pickFile(`Date;Exercise;Set;Weight;Unit;Reps\r\n${d(5)};back squat;2;62,5;kg;5\r\n${d(5)};Back squat;1;60;kg;5\r\n${d(5)};<img src=x onerror=alert(1)>;1;60;kg;5\r\n${d(5)};__proto__;1;60;kg;5\r\n${d(-3)};Back squat;1;60;kg;5\r\n2026-02-31;Back squat;1;60;kg;5\r\n${d(5)};Back squat;3;99999;kg;5\r\n`);
+            check(/1 day of lifting \(2 sets\)/.test(await page.locator("#import-confirm-text").textContent()) && /5 lines couldn't be read/.test(await page.locator("#import-confirm-text").textContent()), "lines with unknown exercises, bad dates or impossible weights are left out");
+            await page.click("#import-yes");
+            check(await page.evaluate(() => JSON.stringify(logFor("Back squat")[0].sets) === '[{"w":60,"r":5},{"w":62.5,"r":5}]'), "sets come back in order, with comma decimals read correctly");
+            await page.evaluate(() => saveSession("Bench press", isoDate(new Date()), "lb", [{ w: 100, r: 5 }]));
+            check(await page.locator("#import-undo").count() === 0, "Undo goes away once something new is logged, so it can't erase it");
+            await pickFile("hello,world\n1,2\n");
+            check(/doesn't look like a workout log/.test(await page.locator("#import-status").textContent()), "a file that isn't a workout log gets a plain explanation");
+            await pickFile(`Date,Exercise,Set,Weight,Unit,Reps\n12/9/2026,Back squat,1,60,kg,5\n`);
+            check(/dates in this file were changed/.test(await page.locator("#import-status").textContent()), "dates changed by a spreadsheet app are explained");
+            // Storage full: nothing half-saved
+            await pickFile(csv);
+            const before = await page.evaluate(() => JSON.stringify([getLog(), getCardio(), finishedSessions()]));
+            await page.evaluate(() => { const set = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === "gu-cardio") throw new Error("full"); return set.call(this, k, v); }; });
+            await page.click("#import-yes");
+            check(/nothing was changed/.test(await page.locator("#import-status").textContent()) && before === await page.evaluate(() => JSON.stringify([getLog(), getCardio(), finishedSessions()])), "if the browser can't save it, everything stays as it was");
+            check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "Add from a file fits without sideways scrolling");
+            check(errors.length === 0, `no script errors ${errors.length ? JSON.stringify(errors) : ""}`);
+            await page.close();
+        }
+
         // My progress counts the same way everywhere: finished workouts only, and matching best-lift numbers
         {
             const { page, errors } = await openPage(browser, "me.html", viewport);
