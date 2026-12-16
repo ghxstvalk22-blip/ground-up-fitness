@@ -2385,6 +2385,10 @@ function checkCardioRecord(entry) {
    Like the Log tab: lifting counts once you tap Finish workout (a gu-sessions entry
    for that day that includes the exercise). Cardio counts when it's logged. */
 const finishedSessions = () => (store.get("gu-sessions", []) || []).filter((x) => x && typeof x.date === "string");
+// How many finished workouts to keep: about 10 years of training 4 days a week. Every place that adds one
+// saves through here, newest last, so old days stay on the Log tab.
+const MAX_SESSIONS = 2000;
+const saveSessions = (list) => store.set("gu-sessions", list.slice(-MAX_SESSIONS));
 // Days since the last finished workout (null if none yet); 15 or more means "ease back in"
 function daysSinceLastWorkout() {
     const today = isoDate(new Date());
@@ -2394,11 +2398,17 @@ function daysSinceLastWorkout() {
 function isFinishedEntry(name, date, sessions = finishedSessions()) {
     return sessions.some((x) => x.date === date && (!Array.isArray(x.names) || x.names.includes(name)));
 }
+// The same check for a whole list: sorts the workouts by day once, so years of logs stay quick
+function finishedChecker(sessions = finishedSessions()) {
+    const byDate = new Map();
+    sessions.forEach((x) => { if (!byDate.has(x.date)) byDate.set(x.date, []); byDate.get(x.date).push(x); });
+    return (name, date) => isFinishedEntry(name, date, byDate.get(date) || []);
+}
 // The log with only finished workouts: { name: [entries] }
 function finishedLog() {
-    const sessions = finishedSessions(), out = {};
+    const isFinished = finishedChecker(), out = {};
     Object.entries(getLog()).forEach(([name, list]) => {
-        const keep = (Array.isArray(list) ? list : []).filter((e) => e && typeof e.date === "string" && Array.isArray(e.sets) && e.sets.length && isFinishedEntry(name, e.date, sessions));
+        const keep = (Array.isArray(list) ? list : []).filter((e) => e && typeof e.date === "string" && Array.isArray(e.sets) && e.sets.length && isFinished(name, e.date));
         if (keep.length) out[name] = keep.slice().sort((a, b) => a.date.localeCompare(b.date));
     });
     return out;
@@ -2417,8 +2427,9 @@ function activeDates() {
 
 // Weeks in a row (counting back from this week, or last week if this one has just started) with 2+ workout days
 function weekStreak() {
-    const dates = [...activeDates()].map(parseIso);
-    const count = (monday) => dates.filter((d) => d >= monday && d < addDays(monday, 7)).length;
+    const perWeek = new Map(); // workout days per week, keyed by that week's Monday
+    activeDates().forEach((iso) => { const k = isoDate(mondayOf(parseIso(iso))); perWeek.set(k, (perWeek.get(k) || 0) + 1); });
+    const count = (monday) => perWeek.get(isoDate(monday)) || 0;
     let monday = mondayOf(new Date());
     if (count(monday) < 2) monday = addDays(monday, -7); // this week isn't over yet
     let streak = 0;
@@ -3478,7 +3489,7 @@ function setupPrograms() {
         if (card) card.querySelectorAll('input[type="checkbox"]').forEach((b) => { b.checked = true; });
         const sessions = (store.get("gu-sessions", []) || []).filter((x) => x && !(x.date === today && x.plan === state.goal && x.day === di));
         sessions.push({ date: today, plan: state.goal, planName: p.name, days: state.days, day: di, title: day.title, names: items.map((x) => x.name).slice(0, 20), exercises: doneCount, sets, reps, volume: Math.round(volume), unit });
-        store.set("gu-sessions", sessions.slice(-200));
+        saveSessions(sessions);
         updateProgress();
         window.dispatchEvent(new CustomEvent("logchange", { detail: { finished: true } }));
         // Saved. Say so on the button right away, whatever happens with the pop-up
@@ -8978,7 +8989,7 @@ function setupUnfinishedWorkout() {
         sessions.push({ date: d.date, plan: "logged", planName: "Logged sets", days: 0, day: -1, title: "Logged workout", names: d.names.slice(0, 20), exercises: d.names.length, sets: d.sets, reps: d.reps, volume: Math.round(d.volume), unit: d.unit });
         // Oldest first, like Finish workout saves them
         sessions.sort((a, b) => a.date.localeCompare(b.date));
-        store.set("gu-sessions", sessions.slice(-200));
+        saveSessions(sessions);
         window.dispatchEvent(new CustomEvent("logchange", { detail: { finished: true } }));
         showToast("Workout finished", `${d.sets} set${d.sets === 1 ? "" : "s"} now count on My progress.`);
         render();
@@ -9019,17 +9030,13 @@ function setupLogHistory() {
 
     // One row per exercise per day: { date, name, unit, sets }
     function rows() {
-        const log = getLog();
+        const log = getLog(), isFinished = finishedChecker();
         return Object.entries(log).flatMap(([name, list]) => (Array.isArray(list) ? list : [])
             .filter((e) => e && typeof e.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(e.date) && Array.isArray(e.sets))
             .map((e) => ({ name, date: e.date, t: Number.isFinite(e.t) ? e.t : null, unit: e.unit === "kg" ? "kg" : "lb", sets: e.sets.filter((st) => st && Number.isFinite(Number(st.r))) })))
             .filter((r) => r.sets.length)
             // Only workouts you finished (tapped Finish workout): sets from that day that belong to the finished workout
-            .filter((r) => submitted(r));
-    }
-    function submitted(r) {
-        const ss = (store.get("gu-sessions", []) || []).filter((x) => x && x.date === r.date);
-        return ss.some((x) => !Array.isArray(x.names) || x.names.includes(r.name));
+            .filter((r) => isFinished(r.name, r.date));
     }
     function setText(st, from, to) {
         const w = Number(st.w) || 0, r = Number(st.r) || 0;
@@ -10853,7 +10860,7 @@ function setupImportLog() {
                 sessions.push({ date, plan: "logged", planName: "Added from a file", days: 0, day: -1, title: "Logged workout", names: list.map((e) => e.name), exercises: list.length, sets: sets.length, reps: sets.reduce((t, st) => t + st.r, 0), volume: Math.round(sets.reduce((t, st) => t + st.v, 0)), unit });
             });
             sessions.sort((a, b) => a.date.localeCompare(b.date));
-            store.set("gu-sessions", sessions);
+            saveSessions(sessions);
         }
         if (add.cardio.length) store.set(CARDIO_KEY, getCardio().concat(add.cardio));
         if (add.weights.length) {
@@ -10861,8 +10868,8 @@ function setupImportLog() {
             store.set("gu-weights", (Array.isArray(all) ? all : []).concat(add.weights));
             syncBodyweight();
         }
-        const left = newFromFile(data);
-        const saved = !sizeOf(left) && add.lifts.every((e) => isFinishedEntry(e.name, e.date));
+        const left = newFromFile(data), isFinished = finishedChecker();
+        const saved = !sizeOf(left) && add.lifts.every((e) => isFinished(e.name, e.date));
         close();
         if (!saved) {
             // Storage full or blocked: leave things exactly as they were

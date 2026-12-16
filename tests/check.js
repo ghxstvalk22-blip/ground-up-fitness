@@ -1750,6 +1750,35 @@ async function openPage(browser, file, viewport, hash = "") {
             await page.close();
         }
 
+        // Years of finished workouts are kept: finishing another one never drops the oldest (it used to stop at 200)
+        {
+            const { page, errors } = await openPage(browser, "me.html", viewport);
+            const oldest = await page.evaluate(() => {
+                localStorage.clear();
+                const d = (k) => isoDate(addDays(new Date(), -k)), days = Array.from({ length: 300 }, (_, i) => d((300 - i) * 2));
+                store.set("gu-sessions", days.map((date) => ({ date, plan: "logged", planName: "Added from a file", days: 0, day: -1, title: "Logged workout", names: ["Bench press"], exercises: 1, sets: 1, reps: 5, volume: 675, unit: "lb" })));
+                store.set("gu-log", { "Bench press": [...days, d(1)].map((date) => ({ date, unit: "lb", sets: [{ w: 135, r: 5 }] })) });
+                return days[0];
+            });
+            await page.goto(url("me.html"));
+            await page.reload();
+            await page.locator("[data-finish-logged]").first().click();
+            check(await page.evaluate((o) => finishedSessions().length === 301 && finishedSessions()[0].date === o, oldest), "finishing a workout on My progress keeps all 300 older ones");
+            await page.click('[data-me-go="log"]');
+            check(/301\s*days/.test(await page.locator("#log-totals").textContent()), "the Log tab counts every one of them");
+            while (await page.locator("#log-more").isVisible()) await page.click("#log-more");
+            check(await page.locator(`.log-day[data-key="d${oldest}"]`).count() === 1, "the very first workout is still on the Log tab");
+            // Same on Plans, where most people tap Finish workout
+            await page.evaluate(() => store.set("gu-last-plan", { goal: "beginner", days: 3 }));
+            await page.goto(url("programs.html", "#program-beginner-3"));
+            await page.waitForTimeout(300);
+            await page.evaluate(() => { window.confirm = () => true; });
+            await page.locator("[data-finish]").first().click();
+            check(await page.evaluate((o) => finishedSessions().length === 302 && finishedSessions()[0].date === o, oldest), "Finish workout on Plans keeps them too");
+            check(errors.length === 0, `no script errors ${errors.length ? JSON.stringify(errors) : ""}`);
+            await page.close();
+        }
+
         // My progress counts the same way everywhere: finished workouts only, and matching best-lift numbers
         {
             const { page, errors } = await openPage(browser, "me.html", viewport);

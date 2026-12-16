@@ -2,6 +2,10 @@
 
 Newest changes first. Each daily update adds an entry here.
 
+## 2026-12-16
+
+- **Your workout history now goes back about 10 years.** The site used to remember only your last 200 finished workouts, roughly a year of training 4 days a week. After that, each new **Finish workout** pushed the oldest one out, and that day disappeared from the Log tab, your lifts and your totals. It now keeps 2,000. Why: your early workouts are the ones that show how far you've come. It matters more since **Add from a file** arrived yesterday, because someone bringing over a long log could have lost the oldest days the next time they finished a workout. My progress also opens much faster when there are years of logs. Nothing looks different and there's nothing to set up. This was on the ideas list.
+
 ## 2026-12-15
 
 - **Move your workout log to a new phone.** My progress → **You** now has an **Add from a file** box. On your old phone tap **Download everything**, send that file to the new phone, then tap **Choose a file** and pick it. Before anything changes, it tells you what it found, for example "Add 42 days of lifting (610 sets), 12 cardio sessions and 8 weigh-ins?" Days already on the phone keep their own numbers, adding the same file twice changes nothing, and there's an **Undo** right after. The file is read on the phone and isn't sent anywhere. Why: you could download your log but had no way to put it back, so a new phone meant starting from zero. It also helps iPhone users moving from Safari to the Home Screen app, which keep separate logs. Plans and settings aren't in the file yet. This was on the ideas list.
