@@ -1816,16 +1816,40 @@ function rotatedName(name, ctx) {
     return fam[idx];
 }
 
+// Swap "every week": saved next to the weekly swaps as "from<week>:<day>-<slot>", so it starts the week you
+// choose it and earlier weeks keep what they had. The newest one counts; "" means it was put back that week.
+function everyWeekSwap(swaps, slotKey, week) {
+    let at = 0, name = "";
+    Object.keys(swaps || {}).forEach((k) => {
+        const m = k.match(/^from(\d{1,5}):(\d+-\d+)$/);
+        if (m && m[2] === slotKey && Number(m[1]) <= week && Number(m[1]) > at) { at = Number(m[1]); name = swaps[k]; }
+    });
+    return typeof name === "string" && typeof EXERCISES === "object" && Object.prototype.hasOwnProperty.call(EXERCISES, name) ? name : "";
+}
+// Set (or, with "", end) an every-week swap from this week on. Changes and returns the saved swaps.
+function setEveryWeekSwap(swaps, slotKey, week, name) {
+    Object.keys(swaps).forEach((k) => {
+        const m = k.match(/^(w|from)(\d{1,5}):(\d+-\d+)$/);
+        if (m && m[3] === slotKey && Number(m[2]) >= week) delete swaps[k];
+    });
+    if (name || everyWeekSwap(swaps, slotKey, week)) swaps[`from${week}:${slotKey}`] = name;
+    return swaps;
+}
+
 // Every exercise in a day for a given week, with swaps applied and no repeats within the day
 function dayLineup(program, days, dayIndex, items, week, swaps) {
     const used = new Set();
     const avoid = getProfile().avoid;
+    // Exercises you keep here every week: the rotation leaves them out of the day's other slots
+    const kept = items.map((_, slot) => everyWeekSwap(swaps, `${dayIndex}-${slot}`, week));
     return items.map((x, slot) => {
+        const taken = (n) => used.has(n) || kept.some((k, i) => k === n && i !== slot);
         const mode = PROGRAMS[program].rotation === "block" || slot === 0 ? "block" : "weekly";
         let name = PROGRAMS[program].rotation === "none" ? x.n : rotatedName(x.n, { program, days, day: dayIndex, slot, week, mode });
         const fam = familyFor(x.n, program);
-        if (fam && used.has(name) && PROGRAMS[program].rotation !== "none") name = fam.find((n) => !used.has(n)) || name;
-        const swapped = swaps[`w${week}:${dayIndex}-${slot}`];
+        if (fam && taken(name) && PROGRAMS[program].rotation !== "none") name = fam.find((n) => !taken(n)) || name;
+        const justNow = swaps[`w${week}:${dayIndex}-${slot}`];
+        const swapped = justNow || (used.has(kept[slot]) ? "" : kept[slot]);
         // What this slot had before: the plan's own pick (when you swapped), or the previous rotation's pick
         let replaced = "";
         if (swapped && swapped !== name) replaced = name;
@@ -1854,7 +1878,7 @@ function dayLineup(program, days, dayIndex, items, week, swaps) {
             else if (/per (side|leg|arm)/.test(x.d) !== /per (side|leg|arm)/.test(def)) d = /per (side|leg|arm)/.test(def) ? `${x.d} per side` : String(x.d).replace(/ per (side|leg|arm)/, "");
         }
         if (replaced === name || (typeof EXERCISES === "object" && !EXERCISES[replaced])) replaced = "";
-        return { ...x, d, rest, name, mode, swapped: Boolean(swapped), skipped, replaced, canRotate: Boolean(fam && fam.length > 1) };
+        return { ...x, d, rest, name, mode, swapped: Boolean(swapped), every: Boolean(swapped && !justNow), skipped, replaced, canRotate: Boolean(fam && fam.length > 1) };
     });
 }
 
@@ -3151,6 +3175,16 @@ function setupPrograms() {
         if (changed) store.set(DRAFT_KEY, all);
     }
 
+    // This plan's swaps with one slot's swap taken out: what "Put back" would show
+    function withoutSwap(key, every) {
+        const swaps = { ...(store.get(swapsKey(), {}) || {}) };
+        if (every) return setEveryWeekSwap(swaps, key, state.week, "");
+        delete swaps[`w${state.week}:${key}`];
+        return swaps;
+    }
+    // Week-by-week plans (Couch to 5K) and Your plan (Edit changes it for good) only swap for this week
+    const canKeepSwap = () => state.goal !== "custom" && !PROGRAMS[state.goal].plans[state.days].weeks;
+
     function exerciseRow(x, di, xi, done, profile, isNew) {
         const key = `${di}-${xi}`;
         const id = `ex-${key}`;
@@ -3161,7 +3195,7 @@ function setupPrograms() {
         const cardio = isCardio(x.name);
         // Swap: a short list (same muscle and equipment) instead of a blind replace
         const choices = swapChoices(state.goal, x.n, x.name, new Set((lineups[di] || []).map((y) => y.name)));
-        const original = x.swapped && weekItems[di] ? (dayLineup(state.goal, state.days, di, weekItems[di], state.week, {})[xi] || {}).name : "";
+        const original = x.swapped && weekItems[di] ? (dayLineup(state.goal, state.days, di, weekItems[di], state.week, withoutSwap(key, x.every))[xi] || {}).name : "";
         let target = cardio ? nextCardioTarget(x.name, profile.unit) : nextTarget(x.name, dose.text, profile.unit, x.replaced);
         const replaces = !cardio && x.replaced && !logFor(x.name).length ? replacesText(x.replaced, profile.unit) : "";
         // Week-by-week plans set the next step themselves
@@ -3184,7 +3218,7 @@ function setupPrograms() {
         const badges = [
             xi === 0 && x.canRotate && !cardio && PROGRAMS[state.goal].rotation !== "none" ? `<span class="badge">Main lift</span>` : "",
             isNew && !x.swapped ? `<span class="badge badge-new">New this week</span>` : "",
-            x.swapped ? `<span class="badge">Swapped</span>` : "",
+            x.swapped ? `<span class="badge">${x.every ? "Swapped every week" : "Swapped"}</span>` : "",
             x.skipped ? `<span class="badge badge-you">Instead of ${escapeHtml(x.skipped.toLowerCase())}</span>` : "",
             profile.minutes && xi >= ({ 30: 4, 45: 5, 60: 6 }[profile.minutes] || 99) && !cardio ? `<span class="badge">Optional if you're short on time</span>` : "",
             // Each note once per day card (not "Your goal: ..." on every exercise)
@@ -3218,9 +3252,15 @@ function setupPrograms() {
                         ${state.goal === "custom" && (lineups[di] || []).length > 1 ? `<button type="button" class="chip chip-remove" data-remove-ex="${key}">Remove<span class="visually-hidden"> ${escapeHtml(x.name)} from this day</span></button>` : ""}
                     </span>
                     ${choices.length || x.swapped ? `<div class="swap-pick" id="swap-${key}" hidden>
+                        ${choices.length && canKeepSwap() ? `<fieldset class="segmented compact swap-when"><legend class="swap-pick-head">How long?</legend>
+                            <label><input type="radio" name="swap-when-${key}" value="week" checked><span>This week</span></label>
+                            <label><input type="radio" name="swap-when-${key}" value="every"><span>Every week</span></label>
+                        </fieldset>` : ""}
                         <p class="swap-pick-head">Swap ${escapeHtml(x.name)} for</p>
                         ${choices.length ? `<ul class="swap-list">${choices.map((n) => { const last = swapLastText(n, profile.unit); return `<li><button type="button" class="swap-opt" data-swap-to="${key}" data-name="${escapeHtml(n)}">${equipIcon(n)}<span class="swap-opt-name">${escapeHtml(n)}</span>${last ? `<span class="swap-opt-last${last === "New to you" ? " is-new" : ""}">${escapeHtml(last)}</span>` : ""}</button></li>`; }).join("")}</ul>` : ""}
                         ${x.swapped && original && original !== x.name ? `<button type="button" class="text-button" data-swap-to="${key}" data-name="">Put back ${escapeHtml(original)}</button>` : ""}
+                        ${x.swapped && !x.every && !x.skipped && canKeepSwap() ? `<button type="button" class="text-button" data-swap-to="${key}" data-name="${escapeHtml(x.name)}" data-every>Keep ${escapeHtml(x.name)} every week</button>` : ""}
+                        ${state.goal === "custom" ? `<p class="swap-note">This swaps it for this week. To change it for good, tap Edit on the day.</p>` : ""}
                     </div>` : ""}
                     </div>
                     ${!parsed.timed ? logForm(x, key, parseDose(dose.text), target, profile.unit) : ""}
@@ -3735,7 +3775,7 @@ function setupPrograms() {
             location.assign(`programs.html?w=${Date.now()}#program-custom-${days.length}`);
             return;
         }
-        // Swap opens a short list to pick from; picking one replaces just that exercise this week
+        // Swap opens a short list to pick from; picking one replaces just that exercise, this week or every week
         const swapBtn = e.target.closest("[data-swap]");
         if (swapBtn) {
             const panel = document.getElementById(`swap-${swapBtn.dataset.swap}`);
@@ -3753,12 +3793,17 @@ function setupPrograms() {
             const from = lineups[di] && lineups[di][xi] ? lineups[di][xi].name : "";
             if (!from || (to && !(typeof EXERCISES === "object" && EXERCISES[to]))) return;
             const swaps = store.get(swapsKey(), {}) || {};
-            if (to) swaps[`w${state.week}:${di}-${xi}`] = to;
+            const picked = els.grid.querySelector(`input[name="swap-when-${di}-${xi}"]:checked`);
+            const every = canKeepSwap() && (to ? "every" in swapTo.dataset || Boolean(picked && picked.value === "every") : lineups[di][xi].every);
+            if (every) setEveryWeekSwap(swaps, `${di}-${xi}`, state.week, to);
+            else if (to) swaps[`w${state.week}:${di}-${xi}`] = to;
             else delete swaps[`w${state.week}:${di}-${xi}`];
             store.set(swapsKey(), swaps);
             render();
             const now = lineups[di] && lineups[di][xi] ? lineups[di][xi].name : to;
-            showToast("Swapped", `${from} is now ${now} for this week.`);
+            if (every && to) showToast("Swapped every week", `${now} is in your plan every week from here on. Tap Swap to change it back.`);
+            else if (every) showToast("Put back", `${now} is back, and the plan picks this exercise again from here on.`);
+            else showToast("Swapped", `${from} is now ${now} for this week.`);
             const again = els.grid.querySelector(`[data-swap="${di}-${xi}"]`) || els.grid.querySelector(`[data-more="${di}-${xi}"]`);
             if (again) again.focus();
             return;

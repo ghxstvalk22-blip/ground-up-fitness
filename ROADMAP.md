@@ -28,7 +28,8 @@ From the 2026-10-13 phone walkthroughs (four testers playing real gym-goers), st
 
 - [ ] Your best lifts: tap a lift to see its heaviest set from each session as a small list or chart.
 - [ ] Swap list: a small "Show more" to reveal other equipment for the same muscle (handy when a machine is taken).
-- [ ] Swap: let people pick "swap for every week" as well as "this week only".
+- [ ] Plans page: a short "Your swaps" list showing every exercise you swapped for every week, with "Put back" next to each.
+- [ ] Swap: when you change how many days a week you train, offer to carry your every-week swaps over to the new version of the plan.
 - [ ] Swap list: when picking a new exercise, show the suggested first weight (from the one it replaces) next to "New to you".
 - [ ] Undo for more actions: clearing this week's checkmarks and turning a light week off could use the same "Undo" message instead of a confirm box.
 - [ ] Fitness Coach: when it adds a workout to Your plan, offer "Replace today's day instead" in its reply for people who wanted a swap, not an extra day.
@@ -70,6 +71,7 @@ From the 2026-10-13 phone walkthroughs (four testers playing real gym-goers), st
 (Nothing yet.)
 
 ## Done
+- [x] 2026-12-17: Swap: a "This week / Every week" choice above the swap list, plus a one-tap "Keep ... every week" on an exercise you already swapped. Put back ends it, and weeks before the swap stay as they were.
 - [x] 2026-12-16: Workout history keeps your last 2,000 finished workouts (about 10 years at 4 days a week) instead of 200, so older days no longer drop off the Log tab. My progress also opens much faster with years of logs.
 - [x] 2026-12-15: My progress → You: "Add from a file" brings a downloaded workout log (CSV) onto a new phone or into the Home Screen app. It shows what it found first, skips days already there, and has Undo.
 - [x] 2026-12-14: Log sets form: after more than two weeks off, the same "Ease back in" note at the top, with a one-tap "Use 10% less" that puts a lighter weight (loadable, never below the empty bar) in set 1. Tap Undo to put it back.

@@ -338,6 +338,51 @@ async function openPage(browser, file, viewport, hash = "") {
             await page.locator(".ex-row").nth(1).locator(".swap-opt").first().click();
             check(before !== await page.locator(".ex-row").nth(1).locator(".ex-name").textContent(), "picking from the list swaps again");
 
+            // Swap "Every week": stays put in later weeks, earlier weeks don't change, and Put back ends it
+            {
+                const slot = page.locator(".ex-row").nth(1), nameNow = async () => (await slot.locator(".ex-name").textContent()).trim();
+                const openSwap = async () => { await page.evaluate(() => { document.querySelectorAll(".ex-more").forEach((d) => { d.hidden = false; }); }); await slot.locator("[data-swap]").click(); };
+                const keepRaw = await page.evaluate(() => Object.fromEntries(Object.keys(localStorage).filter((k) => k.startsWith("gu-swaps-")).map((k) => [k, localStorage.getItem(k)])));
+                const thisWeeks = await nameNow();
+                await openSwap();
+                check((await slot.locator("[data-every]").textContent()).trim() === `Keep ${thisWeeks} every week`, "a swap for this week can be kept every week in one tap");
+                await slot.locator(".swap-when label", { hasText: "Every week" }).click();
+                const want = (await slot.locator(".swap-opt-name").first().textContent()).trim();
+                await slot.locator(".swap-pick").screenshot({ path: path.join(SHOTS, `swap-every-week-${name}.png`) });
+                await slot.locator(".swap-opt").first().click();
+                check(await nameNow() === want && (await slot.locator(".ex-badges").textContent()).includes("Swapped every week"), `an every-week swap shows right away (${want})`);
+                for (let i = 0; i < 5; i++) await page.locator("#week-next").click();
+                check(await nameNow() === want, "an every-week swap is still there five weeks later");
+                await openSwap();
+                await slot.locator('[data-swap-to][data-name=""]').click();
+                check(await nameNow() !== want && !(await slot.locator(".ex-badges").count() && (await slot.locator(".ex-badges").textContent()).includes("Swapped")), "Put back ends an every-week swap");
+                await page.locator("#week-prev").click();
+                check(await nameNow() === want, "weeks before Put back keep the swap");
+                for (let i = 0; i < 4; i++) await page.locator("#week-prev").click();
+                const eng = await page.evaluate(() => {
+                    const sw = { "w2:0-1": "Push-up" }, days = Object.keys(PROGRAMS.beginner.plans)[0], plan = PROGRAMS.beginner.plans[days];
+                    setEveryWeekSwap(sw, "0-1", 3, "Leg press");
+                    const at = (w) => everyWeekSwap(sw, "0-1", w);
+                    const ranges = !at(2) && at(3) === "Leg press" && at(40) === "Leg press" && sw["w2:0-1"] === "Push-up";
+                    setEveryWeekSwap(sw, "0-1", 3, "");
+                    const clean = JSON.stringify(sw) === '{"w2:0-1":"Push-up"}';
+                    const bad = everyWeekSwap({ "from1:0-1": "<img>" }, "0-1", 2) === "" && everyWeekSwap({ "from1:0-1": "constructor" }, "0-1", 2) === "";
+                    // Keeping an exercise another slot rotates to never puts it in the same day twice
+                    let dupes = 0;
+                    for (let w = 1; w <= 12; w++) {
+                        const other = dayLineup("beginner", days, 0, plan.days[0].items, w, {})[0].name;
+                        const names = dayLineup("beginner", days, 0, plan.days[0].items, w, { "from1:0-2": other }).map((x) => x.name);
+                        if (new Set(names).size !== names.length) dupes++;
+                    }
+                    return { ranges, clean, bad, dupes };
+                });
+                check(eng.ranges && eng.clean && eng.bad && !eng.dupes, `every-week swaps start on their week, clean up, and never double an exercise (${JSON.stringify(eng)})`);
+                await page.evaluate((raw) => { Object.entries(raw).forEach(([k, v]) => localStorage.setItem(k, v)); }, keepRaw);
+                await page.locator("#week-next").click();
+                await page.locator("#week-prev").click();
+                check(await nameNow() === thisWeeks, "a swap for this week only is still there after looking at other weeks");
+            }
+
             // A new exercise in a slot (rotation or Swap) gets its first weight from the one it replaced
             const repl = await page.evaluate(() => {
                 const keep = localStorage.getItem("gu-log");

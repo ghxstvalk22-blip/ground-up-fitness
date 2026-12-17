@@ -2,6 +2,10 @@
 
 Newest changes first. Each daily update adds an entry here.
 
+## 2026-12-17
+
+- **Swap an exercise for every week, not just this one.** On Plans, tap **More**, then **Swap** on an exercise, and there's now a choice at the top: **This week** or **Every week**. Pick Every week and your choice stays in that spot of the plan from then on. If you already swapped something and like it, tap **Keep it every week** at the bottom of the same list (the button names the exercise). To undo it, tap Swap again and choose **Put back**. Weeks you've already done don't change, and the plan won't give you the same exercise twice in one day. Why: if your gym doesn't have a machine, or you just prefer another exercise, you had to make the same swap again every Monday. Swaps start as This week, as before. In Your plan (workouts you built), Swap is still for one week, and a short note points to Edit for a lasting change. Couch to 5K also stays week by week. This was on the ideas list.
+
 ## 2026-12-16
 
 - **Your workout history now goes back about 10 years.** The site used to remember only your last 200 finished workouts, roughly a year of training 4 days a week. After that, each new **Finish workout** pushed the oldest one out, and that day disappeared from the Log tab, your lifts and your totals. It now keeps 2,000. Why: your early workouts are the ones that show how far you've come. It matters more since **Add from a file** arrived yesterday, because someone bringing over a long log could have lost the oldest days the next time they finished a workout. My progress also opens much faster when there are years of logs. Nothing looks different and there's nothing to set up. This was on the ideas list.

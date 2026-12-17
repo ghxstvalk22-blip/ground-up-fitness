@@ -3999,6 +3999,10 @@ body.rest-on .install-tip { display: none; }
 .swap-opt-last { flex: 0 0 auto; font-size: 0.78rem; font-weight: 700; color: var(--muted); white-space: nowrap; }
 .swap-opt-last.is-new { font-weight: 600; font-style: italic; }
 .swap-pick > .text-button { margin-top: 6px; min-height: 44px; }
+.swap-pick > .text-button { display: block; text-align: left; }
+.swap-when { margin: 0 0 12px; }
+.swap-when legend.swap-pick-head { padding: 0; font-size: 0.7rem; letter-spacing: 0.1em; }
+.swap-note { margin: 8px 0 0; font-size: 0.82rem; color: var(--muted); }
 .ex-more > .swap-pick[hidden] { display: none; }
 .ex-list .swap-list > li { display: block; padding: 0; border: 0; grid-template-columns: none; }
 
