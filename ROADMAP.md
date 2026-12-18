@@ -63,7 +63,8 @@ From the 2026-10-13 phone walkthroughs (four testers playing real gym-goers), st
 - [ ] Log sets form: when easing back in, a short "Lighter on purpose" note on the saved set so next time's target isn't lowered by the easier session.
 - [ ] Download everything: include your plan and settings too, so moving to a new phone brings your whole setup, not just your logs.
 - [ ] Accounts: before turning Firebase on, split the saved log into smaller pieces (one per year, for example). Firestore limits each record to about 1 MB, and several years of logs could go past that.
-- [ ] Finish workout: if the browser's storage is full and the workout can't be saved, say so plainly and point to Download everything.
+- [ ] Log sets form: the same "Not saved" message when a set can't be saved because storage is full, so the problem shows up mid-workout instead of only at Finish.
+- [ ] My progress → You: a small "Storage used" line (for example "About 2% of this browser's space") so people can see how close they are to full.
 - [ ] What's next card (after Finish workout): list any "New best!" sets from today's smaller lifts, so they're celebrated again at the end.
 
 ## Blocked
@@ -71,6 +72,7 @@ From the 2026-10-13 phone walkthroughs (four testers playing real gym-goers), st
 (Nothing yet.)
 
 ## Done
+- [x] 2026-12-18: Finish workout: when the browser's storage is full (or turned off) and the workout can't be saved, a plain "Not saved" box says so and links to Download everything.
 - [x] 2026-12-17: Swap: a "This week / Every week" choice above the swap list, plus a one-tap "Keep ... every week" on an exercise you already swapped. Put back ends it, and weeks before the swap stay as they were.
 - [x] 2026-12-16: Workout history keeps your last 2,000 finished workouts (about 10 years at 4 days a week) instead of 200, so older days no longer drop off the Log tab. My progress also opens much faster with years of logs.
 - [x] 2026-12-15: My progress → You: "Add from a file" brings a downloaded workout log (CSV) onto a new phone or into the Home Screen app. It shows what it found first, skips days already there, and has Undo.

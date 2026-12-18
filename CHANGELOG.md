@@ -2,6 +2,10 @@
 
 Newest changes first. Each daily update adds an entry here.
 
+## 2026-12-18
+
+- **Finish workout now tells you if your workout couldn't be saved.** Everything you log is kept in your browser, which only has so much room. If it ever fills up (or saving is turned off, as in some private browsing windows), tapping **Finish workout** used to show the usual "Good job" screen even though nothing was kept. Now a clear **Not saved** box appears right under the heading, says why in plain words, and has a **Download everything** button that takes you to My progress → You, so you can keep a copy of your logs before clearing what you don't need. Why: losing a workout without knowing is worse than being told. When saving works, nothing looks different. This was on the ideas list.
+
 ## 2026-12-17
 
 - **Swap an exercise for every week, not just this one.** On Plans, tap **More**, then **Swap** on an exercise, and there's now a choice at the top: **This week** or **Every week**. Pick Every week and your choice stays in that spot of the plan from then on. If you already swapped something and like it, tap **Keep it every week** at the bottom of the same list (the button names the exercise). To undo it, tap Swap again and choose **Put back**. Weeks you've already done don't change, and the plan won't give you the same exercise twice in one day. Why: if your gym doesn't have a machine, or you just prefer another exercise, you had to make the same swap again every Monday. Swaps start as This week, as before. In Your plan (workouts you built), Swap is still for one week, and a short note points to Edit for a lasting change. Couch to 5K also stays week by week. This was on the ideas list.

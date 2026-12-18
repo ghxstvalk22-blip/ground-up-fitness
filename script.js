@@ -236,7 +236,8 @@ const store = {
         } catch (e) { return fallback; }
     },
     set(key, value) {
-        try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* storage blocked */ }
+        // Returns false when the browser refuses (storage full or blocked), so a caller can say so
+        try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (e) { return false; }
     },
     remove(key) {
         try { localStorage.removeItem(key); } catch (e) { /* ignore */ }
@@ -2412,7 +2413,7 @@ const finishedSessions = () => (store.get("gu-sessions", []) || []).filter((x) =
 // How many finished workouts to keep: about 10 years of training 4 days a week. Every place that adds one
 // saves through here, newest last, so old days stay on the Log tab.
 const MAX_SESSIONS = 2000;
-const saveSessions = (list) => store.set("gu-sessions", list.slice(-MAX_SESSIONS));
+const saveSessions = (list) => store.set("gu-sessions", list.slice(-MAX_SESSIONS)); // false when storage is full or blocked
 // Days since the last finished workout (null if none yet); 15 or more means "ease back in"
 function daysSinceLastWorkout() {
     const today = isoDate(new Date());
@@ -3524,18 +3525,21 @@ function setupPrograms() {
         // Check the whole day off and keep a record of the session
         const keys = new Set(store.get(progressKey(), []));
         items.forEach((_, xi) => keys.add(`${di}-${xi}`));
-        store.set(progressKey(), [...keys]);
+        const keysOk = store.set(progressKey(), [...keys]);
         const card = els.grid.querySelector(`.day-card[data-day="${di}"]`);
         if (card) card.querySelectorAll('input[type="checkbox"]').forEach((b) => { b.checked = true; });
         const sessions = (store.get("gu-sessions", []) || []).filter((x) => x && !(x.date === today && x.plan === state.goal && x.day === di));
         sessions.push({ date: today, plan: state.goal, planName: p.name, days: state.days, day: di, title: day.title, names: items.map((x) => x.name).slice(0, 20), exercises: doneCount, sets, reps, volume: Math.round(volume), unit });
-        saveSessions(sessions);
+
+        // Storage full (or blocked, as in some private windows): the workout can't be kept, so say so plainly
+        const savedOk = saveSessions(sessions) !== false && keysOk !== false;
         updateProgress();
         window.dispatchEvent(new CustomEvent("logchange", { detail: { finished: true } }));
         // Saved. Say so on the button right away, whatever happens with the pop-up
         render();
+        const fullNote = "This workout couldn't be saved because this browser's storage is full (or turned off, as in some private windows). Open My progress, tap Download everything to keep a copy, then delete what you don't need.";
         try { showFinish(); }
-        catch (err) { showToast("Workout saved. Good job!", lines.filter((l) => l.next).slice(0, 3).map((l) => `${l.name}: ${l.next}`).join(" · ") || "Your targets update every time you log."); }
+        catch (err) { if (!savedOk) showToast("Workout not saved", fullNote); else showToast("Workout saved. Good job!", lines.filter((l) => l.next).slice(0, 3).map((l) => `${l.name}: ${l.next}`).join(" · ") || "Your targets update every time you log."); }
         function showFinish() {
         const prs = getPRs().filter((r) => r.date === today);
         const streak = weekStreak();
@@ -3572,6 +3576,7 @@ function setupPrograms() {
             <div class="finish-burst" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
             <p class="finish-kicker">${escapeHtml(day.title)} · ${escapeHtml(p.name)}</p>
             <h2 id="finish-title">Good job. Workout done.</h2>
+            ${savedOk ? "" : `<div class="finish-full" role="alert"><p><strong>Not saved.</strong> ${escapeHtml(fullNote)}</p><a class="btn btn-small" href="me.html#my-data">Download everything</a></div>`}
             <ul class="finish-stats">
                 <li><strong>${doneCount}</strong> exercise${doneCount === 1 ? "" : "s"}</li>
                 <li><strong>${sets}</strong> sets logged</li>
@@ -3592,7 +3597,7 @@ function setupPrograms() {
                 ${state.goal === "custom" ? "" : `<a class="btn" href="programs.html#build">Build my own workout</a>`}
                 <button type="button" class="btn" data-finish-plans>Pick a different plan</button>
             </div>
-            <p class="finish-saved">Saved on this device${typeof FIREBASE_CONFIG === "object" && FIREBASE_CONFIG.apiKey ? " and to your account when you're signed in" : ""}. Your targets update every time you log.</p>
+            ${savedOk ? `<p class="finish-saved">Saved on this device${typeof FIREBASE_CONFIG === "object" && FIREBASE_CONFIG.apiKey ? " and to your account when you're signed in" : ""}. Your targets update every time you log.</p>` : ""}
             <div class="finish-actions">
                 <a class="btn" href="me.html">See my progress</a>
                 ${state.goal === "custom" ? `<button type="button" class="btn" data-finish-close>Done for today</button>` : ""}
@@ -3603,7 +3608,7 @@ function setupPrograms() {
         document.body.classList.add("finish-open");
         dlg.addEventListener("close", () => document.body.classList.remove("finish-open"), { once: true });
         if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(60); // no buzz when finished from a link (no tap on this page yet)
-        const btn = dlg.querySelector("[data-finish-close]");
+        const btn = dlg.querySelector(savedOk ? "[data-finish-close]" : ".finish-full a"); // not saved: start at the warning
         if (btn) btn.focus();
         }
     }

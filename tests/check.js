@@ -893,6 +893,18 @@ async function openPage(browser, file, viewport, hash = "") {
             check(await page.locator("#finish-dialog").isVisible(), "the summary still shows on browsers without pop-up support");
             await page.click("[data-finish-close]");
             check(/Continue to Day 2/.test(await page.locator("#finish-dialog [data-finish-continue]").textContent()) && await page.locator("#finish-dialog [data-finish-plans]").count() === 1, "after finishing, you can continue to Day 2 or pick a plan");
+            // Storage full: Finish says plainly that the workout wasn't saved and points to Download everything
+            await page.evaluate(() => { window.__realSet = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === "gu-sessions") throw new DOMException("full", "QuotaExceededError"); return window.__realSet.call(this, k, v); }; });
+            await page.locator("[data-finish='0']").click();
+            await page.waitForTimeout(300);
+            const fullBox = page.locator("#finish-dialog .finish-full");
+            check(await fullBox.isVisible() && /couldn't be saved/.test(await fullBox.textContent()) && await fullBox.getAttribute("role") === "alert" && await fullBox.locator('a[href="me.html#my-data"]').count() === 1 && await page.locator("#finish-dialog .finish-saved").count() === 0, "when storage is full, Finish says the workout wasn't saved and links to Download everything");
+            await page.evaluate(() => { Storage.prototype.setItem = window.__realSet; });
+            await page.click("[data-finish-close]");
+            await page.locator("[data-finish='0']").click();
+            await page.waitForTimeout(300);
+            check(await page.locator("#finish-dialog .finish-full").count() === 0 && await page.locator("#finish-dialog .finish-saved").count() === 1, "with room again, Finish says Saved as usual");
+            await page.click("[data-finish-close]");
             // Continue builds Day 2 when there isn't one yet
             await page.locator("[data-continue='0']").click();
             await page.waitForTimeout(300);
