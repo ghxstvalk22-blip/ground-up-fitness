@@ -3316,6 +3316,8 @@ body:has(#rest-timer:not([hidden])) .planbar { display: none; }
 .finish-full p { margin: 0 0 10px; font-size: 0.9rem; line-height: 1.4; }
 .finish-full strong { color: var(--warn); text-transform: uppercase; letter-spacing: 0.06em; }
 .finish-full .btn { min-height: 44px; }
+.log-status .log-full { display: block; margin: 8px 0 0; color: var(--ink); }
+.log-status .log-full-text { display: block; margin: 0 0 10px; font-size: 0.9rem; line-height: 1.4; }
 .finish-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
 .finish-actions .btn { min-height: 48px; }
 .finish-burst { position: absolute; top: 18px; right: 22px; width: 64px; height: 64px; }

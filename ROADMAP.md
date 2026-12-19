@@ -63,7 +63,7 @@ From the 2026-10-13 phone walkthroughs (four testers playing real gym-goers), st
 - [ ] Log sets form: when easing back in, a short "Lighter on purpose" note on the saved set so next time's target isn't lowered by the easier session.
 - [ ] Download everything: include your plan and settings too, so moving to a new phone brings your whole setup, not just your logs.
 - [ ] Accounts: before turning Firebase on, split the saved log into smaller pieces (one per year, for example). Firestore limits each record to about 1 MB, and several years of logs could go past that.
-- [ ] Log sets form: the same "Not saved" message when a set can't be saved because storage is full, so the problem shows up mid-workout instead of only at Finish.
+- [ ] PR warm-up "I hit it": the same "Not saved" message if the new best single can't be saved because storage is full.
 - [ ] My progress → You: a small "Storage used" line (for example "About 2% of this browser's space") so people can see how close they are to full.
 - [ ] What's next card (after Finish workout): list any "New best!" sets from today's smaller lifts, so they're celebrated again at the end.
 
@@ -72,6 +72,7 @@ From the 2026-10-13 phone walkthroughs (four testers playing real gym-goers), st
 (Nothing yet.)
 
 ## Done
+- [x] 2026-12-19: Log sets form (and cardio log): when the browser's storage is full and sets can't be saved, a "Not saved" box shows right in the form, keeps your numbers, doesn't tick the exercise off, and links to Download everything.
 - [x] 2026-12-18: Finish workout: when the browser's storage is full (or turned off) and the workout can't be saved, a plain "Not saved" box says so and links to Download everything.
 - [x] 2026-12-17: Swap: a "This week / Every week" choice above the swap list, plus a one-tap "Keep ... every week" on an exercise you already swapped. Put back ends it, and weeks before the swap stay as they were.
 - [x] 2026-12-16: Workout history keeps your last 2,000 finished workouts (about 10 years at 4 days a week) instead of 200, so older days no longer drop off the Log tab. My progress also opens much faster with years of logs.

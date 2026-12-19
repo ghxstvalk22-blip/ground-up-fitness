@@ -2335,9 +2335,11 @@ function saveSession(name, date, unit, sets, plan) {
     if (plan && [plan.sets, plan.low, plan.high].every((n) => Number.isInteger(n) && n > 0 && n <= 100)) entry.plan = { sets: plan.sets, low: plan.low, high: plan.high, ...(plan.easy ? { easy: true } : {}) };
     list.push(entry);
     log[name] = list;
-    store.set(LOG_KEY, log);
+    // Storage full or turned off: nothing was kept, so say so (false) instead of counting it as logged
+    if (store.set(LOG_KEY, log) === false) return false;
     checkLiftRecord(name, before, { date, unit, sets });
     window.dispatchEvent(new CustomEvent("logchange", { detail: { name } }));
+    return true;
 }
 
 /* ---------- Rewards: personal records, streaks, milestones ---------- */
@@ -2778,8 +2780,9 @@ function saveCardio(entry) {
     checkCardioRecord(entry);
     const all = store.get(CARDIO_KEY, []) || [];
     all.push(entry);
-    store.set(CARDIO_KEY, all);
+    if (store.set(CARDIO_KEY, all) === false) return false; // storage full: not kept
     window.dispatchEvent(new CustomEvent("logchange", { detail: { cardio: true } }));
+    return true;
 }
 const distUnit = (unit) => (unit === "kg" ? "km" : "mi");
 /* What each exercise needs, for the small equipment icon shown next to it everywhere.
@@ -3148,6 +3151,14 @@ function setupPrograms() {
             w: [...form.querySelectorAll('input[name="w"]')].map((i) => i.value.slice(0, 8)),
             r: [...form.querySelectorAll('input[name="r"]')].map((i) => i.value.slice(0, 4)) };
         store.set(DRAFT_KEY, all);
+    }
+    // Storage full (or turned off): the same plain "Not saved" box as Finish workout, inside the log form
+    function showLogFull(form, what) {
+        const status = form.querySelector(".log-status");
+        if (!status) return;
+        status.innerHTML = `<span class="finish-full log-full"><span class="log-full-text"><strong>Not saved.</strong> ${escapeHtml(what)} couldn't be saved because this browser's storage is full (or turned off, as in some private windows). Your numbers are still in the form. Open My progress, tap Download everything to keep a copy, then delete what you don't need and tap Save again.</span> <a class="btn btn-small" href="me.html#my-data">Download everything</a></span>`;
+        const link = status.querySelector("a");
+        if (link) link.focus({ preventScroll: false });
     }
     function dropDraft(form) {
         const all = store.get(DRAFT_KEY, {}) || {};
@@ -3929,7 +3940,7 @@ function setupPrograms() {
             if (!minutes || minutes < 1) { status.textContent = "Add how many minutes you did."; f.minutes.focus(); return; }
             if (minutes > 600 || Number(f.distance.value) < 0) { status.textContent = "Check the numbers: up to 600 minutes, and distance can't be negative."; f.minutes.focus(); return; }
             const date = f.date.value || isoDate(new Date());
-            saveCardio({ date, activity: f.activity.value, minutes, distance: Number(f.distance.value) || 0, dunit: distUnit(unit), effort: Number(f.effort.value) });
+            if (saveCardio({ date, activity: f.activity.value, minutes, distance: Number(f.distance.value) || 0, dunit: distUnit(unit), effort: Number(f.effort.value) }) === false) { showLogFull(form, "This session"); return; }
             const slot = form.id.replace("log-", "");
             const box = document.getElementById(`ex-${slot}`);
             if (box && !box.checked && date === isoDate(new Date())) {
@@ -3959,9 +3970,10 @@ function setupPrograms() {
             return;
         }
         const date = form.elements.date.value || isoDate(new Date());
+        // Save first: if storage is full, keep the form open with what was typed and say so mid-workout
+        if (saveSession(form.dataset.exercise, date, unit, sets, formPlan(form)) === false) { showLogFull(form, sets.length === 1 ? "This set" : "These sets"); return; }
         dropDraft(form);
         openLogs.delete(form.id.replace("log-", ""));
-        saveSession(form.dataset.exercise, date, unit, sets, formPlan(form));
         const slot = form.id.replace("log-", "");
         const box = document.getElementById(`ex-${slot}`);
         if (box && !box.checked && date === isoDate(new Date())) {

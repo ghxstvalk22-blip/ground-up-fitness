@@ -423,6 +423,14 @@ async function openPage(browser, file, viewport, hash = "") {
                 await form.locator('input[name="w"]').nth(i).fill("100");
                 await form.locator('input[name="r"]').nth(i).fill("12");
             }
+            // Storage full: the log form says "Not saved", keeps the numbers, and doesn't check the exercise off
+            await page.evaluate(() => { window.__realSet2 = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === "gu-log") throw new DOMException("full", "QuotaExceededError"); return window.__realSet2.call(this, k, v); }; });
+            await form.locator('button[type="submit"]').click();
+            const fullLog = form.locator(".log-status .log-full");
+            check(await fullLog.isVisible() && /couldn't be saved/.test(await fullLog.textContent()) && await fullLog.locator('a[href="me.html#my-data"]').count() === 1 && await form.isVisible() && await form.locator('input[name="r"]').first().inputValue() === "12" && !(await row.locator('input[type="checkbox"]').isChecked()) && await page.evaluate((n) => !getLog()[n], exName), "when storage is full, Log sets says Not saved, keeps the numbers, and doesn't tick the exercise");
+            const fullBox2 = await fullLog.locator("a").evaluate((a) => a.getBoundingClientRect().height);
+            check(fullBox2 >= 44, "the Not saved link in the log form is easy to tap");
+            await page.evaluate(() => { Storage.prototype.setItem = window.__realSet2; });
             await form.locator('button[type="submit"]').click();
             const target = await page.locator(".ex-row").nth(2).locator(".ex-target").textContent();
             check(/(Last time|Today so far): 100×12/.test(target) && /Go up to/.test(target), `logging the top of the range suggests more weight next time`);
