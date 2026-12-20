@@ -611,6 +611,13 @@ async function openPage(browser, file, viewport, hash = "") {
                 return { first: sets[0].w, n: sets.length, ok: ok(sets, 315, 45, "lb") && ok(dl, 405, 45, "lb") && ok(kg, 100, 20, "kg"), dlFirst: dl[0].w, rows: document.querySelectorAll("#pr-results .pr-set").length, rest: document.querySelectorAll("#pr-results [data-rest]").length };
             });
             check(pr.first === 45 && pr.dlFirst === 135 && pr.ok && pr.n >= 5 && pr.rows === pr.n + 1 && pr.rest === pr.n, `PR warm-up builds loadable sets up to the attempt (squat ${pr.n} sets from the empty bar, deadlift from 135)`);
+            // Storage full: "I hit it" says Not saved, links to Download everything, and stays ready to try again
+            await page.evaluate(() => { window.__realSet3 = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === "gu-log") throw new DOMException("full", "QuotaExceededError"); return window.__realSet3.call(this, k, v); }; });
+            await page.locator("[data-pr-save]").click();
+            const prFull = page.locator("#pr-results .pr-status .pr-full");
+            check(await prFull.isVisible() && /couldn't be saved/.test(await prFull.textContent()) && await prFull.locator('a[href="me.html#my-data"]').count() === 1 && !(await page.locator("[data-pr-save]").isDisabled()) && await page.evaluate(() => !getLog()["Back squat"] && !localStorage.getItem("gu-coach-maxes")), "when storage is full, PR warm-up 'I hit it' says Not saved and keeps the button");
+            check(await prFull.locator("a").evaluate((a) => a.getBoundingClientRect().height) >= 44, "the Not saved link in PR warm-up is easy to tap");
+            await page.evaluate(() => { Storage.prototype.setItem = window.__realSet3; });
             await page.locator("[data-pr-save]").click();
             const saved = await page.evaluate(() => { const l = logFor("Back squat"); return l.length && l[l.length - 1].sets[0].w; });
             check(saved === 315, "saving a PR puts it in the log");

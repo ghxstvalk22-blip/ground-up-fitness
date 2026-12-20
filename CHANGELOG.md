@@ -2,6 +2,10 @@
 
 Newest changes first. Each daily update adds an entry here.
 
+## 2026-12-20
+
+- **PR warm-up now tells you if your new best couldn't be saved.** On Tools → PR warm-up, tapping **I hit it: save my PR** used to say "Saved to your log" even if the browser had no room left, so a new best could quietly go missing. Now, if storage is full (or saving is turned off, as in some private windows), a **Not saved** box appears under the button, tells you to write the number down for now, and has a **Download everything** button that takes you to My progress → You. The button stays ready, so you can tap **I hit it** again after clearing space. Why: a new best is the one number you really don't want to lose. When saving works, nothing looks different. This was on the ideas list.
+
 ## 2026-12-19
 
 - **Log sets now tells you right away if your sets couldn't be saved.** Yesterday's update made **Finish workout** say so when the browser's storage is full. But by then you might have logged a whole workout that was never kept. Now, if you tap **Save sets** (or save a cardio session) and there's no room, a **Not saved** box appears right under the button, in the middle of your workout. Your numbers stay in the form, the exercise isn't ticked off as done, and a **Download everything** button takes you to My progress → You to keep a copy before clearing space. Then tap Save again. Why: finding out at the first set is much better than finding out at the end. When saving works, nothing looks different. This was on the ideas list.

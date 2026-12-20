@@ -10446,10 +10446,15 @@ function setupPrWarmup() {
         if (!b) return;
         const lift = form.elements.lift.value, target = Number(form.elements.target.value);
         if (!(target > 0) || !EXERCISES[lift]) return;
-        saveSession(lift, isoDate(new Date()), unit, [{ w: target, r: 1 }], { sets: 1, low: 1, high: 1 });
+        const status = out.querySelector(".pr-status");
+        // Storage full (or turned off): the same plain "Not saved" box as Log sets, and the button stays ready to try again
+        if (saveSession(lift, isoDate(new Date()), unit, [{ w: target, r: 1 }], { sets: 1, low: 1, high: 1 }) === false) {
+            status.innerHTML = `<span class="finish-full log-full pr-full"><span class="log-full-text"><strong>Not saved.</strong> Your ${escapeHtml(t(target))} ${escapeHtml(unit)} ${escapeHtml(lift.toLowerCase())} couldn't be saved because this browser's storage is full (or turned off, as in some private windows). Write it down for now. Open My progress, tap Download everything to keep a copy, then delete what you don't need and tap I hit it again.</span> <a class="btn btn-small" href="me.html#my-data">Download everything</a></span>`;
+            return;
+        }
         if (typeof coachSaveLifts === "function") coachSaveLifts([{ name: lift, w: target, r: 1, u: unit }], unit);
         b.disabled = true;
-        out.querySelector(".pr-status").textContent = `Saved to your log: ${t(target)} ${unit} for 1. Nice work.`;
+        status.textContent = `Saved to your log: ${t(target)} ${unit} for 1. Nice work.`;
     });
     form.addEventListener("input", render);
     form.addEventListener("change", render);
