@@ -351,6 +351,47 @@ async function openPage(browser, file, viewport, hash = "") {
                 await slot.locator(".swap-pick").screenshot({ path: path.join(SHOTS, `swap-every-week-${name}.png`) });
                 await slot.locator(".swap-opt").first().click();
                 check(await nameNow() === want && (await slot.locator(".ex-badges").textContent()).includes("Swapped every week"), `an every-week swap shows right away (${want})`);
+                // Your swaps: the same swap in one list above the days, with Put back and Undo
+                {
+                    const box = page.locator("#my-swaps"), row = box.locator("li");
+                    check(await box.isVisible() && (await box.locator("summary").textContent()).trim() === "Your swaps (1)", "Your swaps shows once an exercise is swapped for every week");
+                    await box.locator("summary").click();
+                    // Use an exercise the plan wouldn't pick here, so "instead of" and Put back have something to show
+                    const kept = await page.evaluate((w) => {
+                        const k = Object.keys(localStorage).find((x) => x.startsWith("gu-swaps-classic-4")), s = JSON.parse(localStorage.getItem(k));
+                        window.testSwaps = [k, localStorage.getItem(k)];
+                        const pick = ["Inverted row", "Lat pulldown"].find((n) => EXERCISES[n] && n !== w);
+                        s[Object.keys(s).find((x) => x.startsWith("from"))] = pick;
+                        localStorage.setItem(k, JSON.stringify(s));
+                        return pick;
+                    }, want);
+                    await page.locator("#week-next").click(); await page.locator("#week-prev").click();
+                    check((await row.locator("strong").textContent()).trim() === kept && /^Day 1, instead of /.test((await row.locator(".my-swaps-text > span").textContent()).trim()), `Your swaps names the exercise, its day, and what it replaced (${kept})`);
+                    check((await row.locator("button").boundingBox()).height >= (viewport.width < 500 ? 44 : 30), "Put back in Your swaps is easy to tap");
+                    for (const scheme of ["light", "dark"]) {
+                        await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+                        await box.screenshot({ path: path.join(SHOTS, `my-swaps-${name}-${scheme}.png`) });
+                    }
+                    await page.emulateMedia({ colorScheme: null, reducedMotion: "reduce" });
+                    await row.locator("[data-end-swap]").click();
+                    check(await box.isHidden() && await nameNow() !== kept, "Put back in Your swaps ends the swap and hides the empty list");
+                    await page.locator("#toast .toast-undo").click();
+                    check(await box.isVisible() && await nameNow() === kept, "Undo brings the every-week swap back");
+                    // A swap made just for this week survives ending the every-week one
+                    const other = await page.evaluate((w) => {
+                        const k = Object.keys(localStorage).find((x) => x.startsWith("gu-swaps-classic-4")), s = JSON.parse(localStorage.getItem(k));
+                        const f = Object.keys(s).find((x) => x.startsWith("from")), key = f.replace("from", "w");
+                        const pick = ["Push-up", "Leg press"].find((n) => EXERCISES[n] && n !== w);
+                        s[key] = pick; localStorage.setItem(k, JSON.stringify(s));
+                        return pick;
+                    }, want);
+                    await page.locator("#week-next").click(); await page.locator("#week-prev").click();
+                    check((await row.textContent()).includes(`This week: ${other}`), "Your swaps says when this week has a different exercise");
+                    await row.locator("[data-end-swap]").click();
+                    check(await box.isHidden() && await nameNow() === other, "ending an every-week swap leaves this week's own swap alone");
+                    await page.evaluate(() => localStorage.setItem(...window.testSwaps));
+                    await page.locator("#week-next").click(); await page.locator("#week-prev").click();
+                }
                 for (let i = 0; i < 5; i++) await page.locator("#week-next").click();
                 check(await nameNow() === want, "an every-week swap is still there five weeks later");
                 await openSwap();

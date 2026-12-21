@@ -2,6 +2,10 @@
 
 Newest changes first. Each daily update adds an entry here.
 
+## 2026-12-21
+
+- **See all your every-week swaps in one place.** Last week you got the choice to swap an exercise for **Every week**. But to change your mind, you had to remember which day it was on and open that exercise. Now, on Plans, a **Your swaps** line sits just above Day 1. Tap it to see each exercise you swapped for good, which day it's on, and what it replaced, with a **Put back** button next to it. Put back hands that spot back to the plan from the week on screen onward, earlier weeks don't change, and there's an **Undo** if you tapped it by mistake. If you also swapped that spot just for this week, that one stays. Why: after a few swaps it's easy to lose track of what you changed. The line only appears if you've swapped something for every week, so beginners on a fresh plan see nothing new. This was on the ideas list.
+
 ## 2026-12-20
 
 - **PR warm-up now tells you if your new best couldn't be saved.** On Tools → PR warm-up, tapping **I hit it: save my PR** used to say "Saved to your log" even if the browser had no room left, so a new best could quietly go missing. Now, if storage is full (or saving is turned off, as in some private windows), a **Not saved** box appears under the button, tells you to write the number down for now, and has a **Download everything** button that takes you to My progress → You. The button stays ready, so you can tap **I hit it** again after clearing space. Why: a new best is the one number you really don't want to lose. When saving works, nothing looks different. This was on the ideas list.

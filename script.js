@@ -3127,6 +3127,7 @@ function setupPrograms() {
             </article>`).join("");
 
         updateProgress();
+        renderMySwaps();
         restoreOpen();
         renderProfileNote(profile);
         // Only the plan you're actually doing is "your plan" (looking at another one doesn't switch it)
@@ -3196,6 +3197,53 @@ function setupPrograms() {
     }
     // Week-by-week plans (Couch to 5K) and Your plan (Edit changes it for good) only swap for this week
     const canKeepSwap = () => state.goal !== "custom" && !PROGRAMS[state.goal].plans[state.days].weeks;
+
+    /* ----- Your swaps: every exercise you swapped for every week, in one list with Put back ----- */
+    const swapsBox = document.getElementById("my-swaps");
+    function renderMySwaps() {
+        if (!swapsBox) return;
+        const swaps = store.get(swapsKey(), {}) || {};
+        const rows = [];
+        if (canKeepSwap()) weekItems.forEach((items, di) => items.forEach((_, xi) => {
+            const key = `${di}-${xi}`, kept = everyWeekSwap(swaps, key, state.week);
+            if (!kept) return;
+            const was = (dayLineup(state.goal, state.days, di, items, state.week, withoutSwap(key, true))[xi] || {}).name || "";
+            const now = lineups[di][xi].name;
+            rows.push(`<li>
+                <span class="my-swaps-text"><strong>${escapeHtml(kept)}</strong>
+                    <span>Day ${di + 1}${was === kept ? ", also the plan's own pick this week" : was ? `, instead of ${escapeHtml(was)}` : ""}${now !== kept ? `. This week: ${escapeHtml(now)}` : ""}</span></span>
+                <button type="button" class="btn btn-compact" data-end-swap="${key}">Put back<span class="visually-hidden">: stop swapping in ${escapeHtml(kept)} on day ${di + 1}</span></button>
+            </li>`);
+        }));
+        swapsBox.hidden = !rows.length;
+        document.getElementById("my-swaps-count").textContent = `(${rows.length})`;
+        document.getElementById("my-swaps-note").textContent = `You chose these for every week. Put back lets the plan pick that exercise again from week ${state.week} on. Earlier weeks don't change.`;
+        document.getElementById("my-swaps-list").innerHTML = rows.join("");
+    }
+    if (swapsBox) swapsBox.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-end-swap]");
+        if (!btn) return;
+        const slot = btn.dataset.endSwap, [di, xi] = slot.split("-").map(Number), planKey = swapsKey();
+        const before = store.get(planKey, {}) || {};
+        const kept = everyWeekSwap(before, slot, state.week);
+        const swaps = setEveryWeekSwap({ ...before }, slot, state.week, "");
+        // A swap made just for this week stays; only the every-week one ends
+        const justNow = `w${state.week}:${slot}`;
+        if (before[justNow]) swaps[justNow] = before[justNow];
+        store.set(planKey, swaps);
+        render();
+        const refocus = () => (swapsBox.querySelector("[data-end-swap]") || els.grid.querySelector(`[data-more="${slot}"]`) || els.grid.querySelector("button")).focus();
+        refocus();
+        showToast("Put back", before[justNow] ? `${kept} is off your every-week swaps. This week's own swap stays.` : `${lineups[di][xi].name} is back on day ${di + 1}, and the plan picks this exercise again from here on.`);
+        const toast = document.getElementById("toast");
+        toast.insertAdjacentHTML("beforeend", '<button type="button" class="toast-link toast-undo">Undo</button>');
+        toast.querySelector(".toast-undo").addEventListener("click", () => {
+            store.set(planKey, before);
+            render();
+            toast.hidden = true;
+            refocus();
+        });
+    });
 
     function exerciseRow(x, di, xi, done, profile, isNew) {
         const key = `${di}-${xi}`;

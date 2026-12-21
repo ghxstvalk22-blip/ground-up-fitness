@@ -28,7 +28,8 @@ From the 2026-10-13 phone walkthroughs (four testers playing real gym-goers), st
 
 - [ ] Your best lifts: tap a lift to see its heaviest set from each session as a small list or chart.
 - [ ] Swap list: a small "Show more" to reveal other equipment for the same muscle (handy when a machine is taken).
-- [ ] Plans page: a short "Your swaps" list showing every exercise you swapped for every week, with "Put back" next to each.
+- [ ] Your swaps list: tap an exercise's name to jump to it on its day card.
+- [ ] Your swaps list: a "Put them all back" button once there are three or more swaps, with Undo.
 - [ ] Swap: when you change how many days a week you train, offer to carry your every-week swaps over to the new version of the plan.
 - [ ] Swap list: when picking a new exercise, show the suggested first weight (from the one it replaces) next to "New to you".
 - [ ] Undo for more actions: clearing this week's checkmarks and turning a light week off could use the same "Undo" message instead of a confirm box.
@@ -72,6 +73,7 @@ From the 2026-10-13 phone walkthroughs (four testers playing real gym-goers), st
 (Nothing yet.)
 
 ## Done
+- [x] 2026-12-21: Plans page: a "Your swaps" list above the days shows every exercise you swapped for every week, which day it's on and what it replaced, with "Put back" next to each and Undo.
 - [x] 2026-12-20: PR warm-up (Tools): when the browser's storage is full and "I hit it" can't save the new best, a "Not saved" box says so, links to Download everything, and the button stays ready to try again.
 - [x] 2026-12-19: Log sets form (and cardio log): when the browser's storage is full and sets can't be saved, a "Not saved" box shows right in the form, keeps your numbers, doesn't tick the exercise off, and links to Download everything.
 - [x] 2026-12-18: Finish workout: when the browser's storage is full (or turned off) and the workout can't be saved, a plain "Not saved" box says so and links to Download everything.
