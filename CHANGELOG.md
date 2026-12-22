@@ -2,6 +2,10 @@
 
 Newest changes first. Each daily update adds an entry here.
 
+## 2026-12-22
+
+- **Bodyweight card: "Not saved" when storage is full.** On My progress, if your browser's storage is full (or turned off, as in some private windows), saving today's weight or a goal weight used to look like it worked when it hadn't. Now a plain "Not saved" box says so, keeps the number you typed, and links to Download everything, the same as the log form and PR warm-up already do.
+
 ## 2026-12-21
 
 - **See all your every-week swaps in one place.** Last week you got the choice to swap an exercise for **Every week**. But to change your mind, you had to remember which day it was on and open that exercise. Now, on Plans, a **Your swaps** line sits just above Day 1. Tap it to see each exercise you swapped for good, which day it's on, and what it replaced, with a **Put back** button next to it. Put back hands that spot back to the plan from the week on screen onward, earlier weeks don't change, and there's an **Undo** if you tapped it by mistake. If you also swapped that spot just for this week, that one stays. Why: after a few swaps it's easy to lose track of what you changed. The line only appears if you've swapped something for every week, so beginners on a fresh plan see nothing new. This was on the ideas list.

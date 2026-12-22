@@ -8591,6 +8591,9 @@ function setupWeighIn() {
     const unit = () => (store.get("gu-unit") === "kg" ? "kg" : "lb");
     const r1 = (n) => trimNum(Math.round(n * 10) / 10);
     let msg = "";
+    // Storage full (or turned off): the same plain "Not saved" box as Log sets, inside the card
+    let fullWhat = "", keepValue = "";
+    const fullBox = (what, again) => `<span class="finish-full log-full weighin-full"><span class="log-full-text"><strong>Not saved.</strong> ${escapeHtml(what)} couldn't be saved because this browser's storage is full (or turned off, as in some private windows). Your number is still in the box. Tap Download everything to keep a copy, then delete what you don't need and tap ${escapeHtml(again)} again.</span> <a class="btn btn-small" href="me.html#my-data">Download everything</a></span>`;
 
     function spark(items, u) {
         const recent = items.filter((e) => parseIso(e.date) >= addDays(new Date(), -30));
@@ -8613,7 +8616,7 @@ function setupWeighIn() {
         </svg>`;
     }
 
-    let goalMsg = "", goalOpen = false;
+    let goalMsg = "", goalOpen = false, goalFull = "", goalKeep = "";
     // The saved goal in the unit shown (or 0)
     function goalIn(u) {
         const p = getProfile();
@@ -8672,7 +8675,7 @@ function setupWeighIn() {
                         <input id="wi-value" name="weight" type="number" inputmode="decimal" step="0.1" min="0" placeholder="${last ? r1(last.w) : u === "kg" ? "80" : "180"}">
                         <button class="btn btn-primary btn-compact" type="submit">Save</button>
                     </div>
-                    <p class="log-status" id="weighin-status" role="status">${escapeHtml(msg)}</p>
+                    <p class="log-status" id="weighin-status" role="status">${fullWhat ? fullBox(fullWhat, "Save") : escapeHtml(msg)}</p>
                     <p class="result-note">Your weight jumps around with water and salt; the 7-day average shows what's really happening. <a href="tools.html#tool-weight">See the full trend</a>.</p>
                     <details class="setup-more weighin-goal"${goalOpen ? " open" : ""}>
                         <summary>Goal weight<span>${goal ? `${r1(goal)} ${u}` : "Optional: see how far you have to go"}</span></summary>
@@ -8683,7 +8686,7 @@ function setupWeighIn() {
                                     <input id="wi-goal" type="number" inputmode="decimal" step="0.1" min="0" value="${goal ? r1(goal) : ""}">
                                     <button class="btn btn-primary btn-compact" type="button" data-goal-save>Set goal</button>
                                 </div>
-                                <p class="log-status" id="wi-goal-status" role="status">${escapeHtml(goalMsg)}</p>
+                                <p class="log-status" id="wi-goal-status" role="status">${goalFull ? fullBox(goalFull, "Set goal") : escapeHtml(goalMsg)}</p>
                             </div>
                             ${goal ? `<button class="text-button" type="button" data-goal-clear>Remove goal</button>` : ""}
                         </div>
@@ -8691,6 +8694,10 @@ function setupWeighIn() {
                 </form>
                 <div class="weighin-trend" aria-live="polite">${stats}</div>
             </div>`;
+        // After a failed save, put the typed number back so nothing has to be retyped
+        if (keepValue) box.querySelector("#wi-value").value = keepValue;
+        if (goalKeep) box.querySelector("#wi-goal").value = goalKeep;
+        keepValue = goalKeep = "";
     }
 
     box.addEventListener("submit", (e) => {
@@ -8700,11 +8707,19 @@ function setupWeighIn() {
         const input = box.querySelector("#wi-value");
         const w = Number(input.value);
         const kg = unit() === "kg" ? w : w / 2.20462;
+        fullWhat = "";
         if (!w || kg < 30 || kg > 350) { msg = "Enter your weight to save it."; render(); box.querySelector("#wi-value").focus(); return; }
         const date = isoDate(new Date());
         const all = (Array.isArray(store.get("gu-weights", [])) ? store.get("gu-weights", []) : []).filter((x) => x && x.date !== date);
         all.push({ date, w, unit: unit() });
-        store.set("gu-weights", all);
+        if (store.set("gu-weights", all) === false) {
+            fullWhat = `Today's weight (${trimNum(w)} ${unit()})`;
+            keepValue = input.value;
+            render();
+            const link = box.querySelector(".weighin-full a");
+            if (link) link.focus();
+            return;
+        }
         syncBodyweight();
         msg = `Saved: ${trimNum(w)} ${unit()} today.`;
         render();
@@ -8716,6 +8731,7 @@ function setupWeighIn() {
         const raw = store.get(PROFILE_KEY, {});
         const p = raw && typeof raw === "object" ? raw : {};
         goalOpen = true;
+        goalFull = "";
         if (clear) {
             delete p.goalWeight; delete p.goalUnit;
             store.set(PROFILE_KEY, p);
@@ -8731,11 +8747,14 @@ function setupWeighIn() {
         else if (cm && kg / Math.pow(cm / 100, 2) < 18.5) goalMsg = "That's below the healthy range for your height (a BMI under 18.5), so it isn't saved. A doctor or registered dietitian can help you pick a safe goal.";
         else {
             p.goalWeight = w; p.goalUnit = unit();
-            store.set(PROFILE_KEY, p);
-            goalMsg = `Goal set: ${trimNum(w)} ${unit()}.`;
+            if (store.set(PROFILE_KEY, p) === false) {
+                goalFull = `Your goal weight (${trimNum(w)} ${unit()})`;
+                goalKeep = String(w);
+            } else goalMsg = `Goal set: ${trimNum(w)} ${unit()}.`;
         }
         render();
-        box.querySelector("#wi-goal").focus();
+        const fullLink = goalFull && box.querySelector("#wi-goal-status a");
+        (fullLink || box.querySelector("#wi-goal")).focus();
     });
     window.addEventListener("logchange", render); // a unit switch in Your starting point
     render();

@@ -737,6 +737,23 @@ async function openPage(browser, file, viewport, hash = "") {
             await page.waitForTimeout(250);
             const bb = await page.locator("#weighin-form button[type=submit]").boundingBox();
             check(viewport.width > 390 || (bb && bb.height >= 44), "the weigh-in Save button is easy to tap on phones");
+            // Storage full: the weigh-in says Not saved, keeps the number, and links to Download everything
+            await page.evaluate(() => { window.__realSet4 = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === "gu-weights" || k === "gu-profile") throw new DOMException("full", "QuotaExceededError"); return window.__realSet4.call(this, k, v); }; });
+            await page.fill("#wi-value", "188");
+            await page.locator("#weighin-form button[type=submit]").click();
+            await page.waitForTimeout(100);
+            const wiFull = page.locator("#weighin-status .weighin-full");
+            check(await wiFull.isVisible() && /couldn't be saved/.test(await wiFull.textContent()) && await wiFull.locator('a[href="me.html#my-data"]').count() === 1 && await page.inputValue("#wi-value") === "188" && await page.evaluate((w) => localStorage.getItem("gu-weights") === w, keepW), "when storage is full, the weigh-in says Not saved and keeps the number");
+            check(viewport.width > 390 || await wiFull.locator("a").evaluate((a) => a.getBoundingClientRect().height) >= 44, "the Not saved link on the weigh-in card is easy to tap");
+            check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "the weigh-in Not saved box fits without sideways scrolling");
+            await page.locator(".weighin-goal > summary").click();
+            await page.fill("#wi-goal", "180");
+            await page.locator("[data-goal-save]").click();
+            await page.waitForTimeout(100);
+            check(await page.locator("#wi-goal-status .weighin-full").isVisible() && await page.inputValue("#wi-goal") === "180" && await page.evaluate(() => !getProfile().goalWeight), "when storage is full, Set goal says Not saved and keeps the number");
+            await page.evaluate(() => { Storage.prototype.setItem = window.__realSet4; });
+            await page.reload();
+            await page.waitForTimeout(250);
             // Goal weight: progress, a safe pace, and no goal below a healthy weight for your height
             await page.locator(".weighin-goal > summary").click();
             await page.fill("#wi-goal", "180");
