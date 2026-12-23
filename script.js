@@ -8849,7 +8849,12 @@ function setupWeightTrend() {
         status.textContent = "";
         const all = (store.get(KEY, []) || []).filter((x) => x.date !== date);
         all.push({ date, w, unit: unit() });
-        store.set(KEY, all);
+        if (store.set(KEY, all) === false) {
+            // Storage full (or turned off): the same "Not saved" box as the Bodyweight card; the number stays in the box
+            status.innerHTML = `<span class="finish-full log-full weight-full"><span class="log-full-text"><strong>Not saved.</strong> Your weigh-in (${escapeHtml(trimNum(w))} ${unit()} on ${escapeHtml(shortDate(parseIso(date)))}) couldn't be saved because this browser's storage is full (or turned off, as in some private windows). Your number is still in the box. Tap Download everything to keep a copy, then delete what you don't need and tap Add weigh-in again.</span> <a class="btn btn-small" href="me.html#my-data">Download everything</a></span>`;
+            status.querySelector("a").focus();
+            return;
+        }
         syncBodyweight();
         form.elements.weight.value = "";
         render();

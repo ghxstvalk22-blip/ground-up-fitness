@@ -2,6 +2,10 @@
 
 Newest changes first. Each daily update adds an entry here.
 
+## 2026-12-23
+
+- **Weight trend tool: "Not saved" when storage is full.** On Tools, if your browser's storage is full (or turned off, as in some private windows), Add weigh-in used to clear the box as if it had worked, but nothing was saved. Now a plain "Not saved" box says so, keeps the number you typed, and links to Download everything, the same as the Bodyweight card on My progress. This was on the ideas list.
+
 ## 2026-12-22
 
 - **Bodyweight card: "Not saved" when storage is full.** On My progress, if your browser's storage is full (or turned off, as in some private windows), saving today's weight or a goal weight used to look like it worked when it hadn't. Now a plain "Not saved" box says so, keeps the number you typed, and links to Download everything, the same as the log form and PR warm-up already do.

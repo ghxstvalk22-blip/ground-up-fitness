@@ -65,8 +65,8 @@ From the 2026-10-13 phone walkthroughs (four testers playing real gym-goers), st
 - [ ] Download everything: include your plan and settings too, so moving to a new phone brings your whole setup, not just your logs.
 - [ ] Accounts: before turning Firebase on, split the saved log into smaller pieces (one per year, for example). Firestore limits each record to about 1 MB, and several years of logs could go past that.
 - [ ] My progress → You: a small "Storage used" line (for example "About 2% of this browser's space") so people can see how close they are to full.
-- [ ] Weight trend tool (Tools): the same "Not saved" message when a weigh-in can't be saved because storage is full.
 - [ ] Your starting point: say "Not saved" if your level, bodyweight or details can't be saved because storage is full.
+- [ ] Weight trend tool and Bodyweight card: say "Not removed" if Remove can't save because storage is full, instead of the weigh-in coming back on the next visit.
 - [ ] What's next card (after Finish workout): list any "New best!" sets from today's smaller lifts, so they're celebrated again at the end.
 
 ## Blocked
@@ -74,6 +74,7 @@ From the 2026-10-13 phone walkthroughs (four testers playing real gym-goers), st
 (Nothing yet.)
 
 ## Done
+- [x] 2026-12-23: Weight trend tool (Tools): when the browser's storage is full and a weigh-in can't be saved, a "Not saved" box says so, keeps the number you typed, and links to Download everything.
 - [x] 2026-12-22: Bodyweight card (My progress): when the browser's storage is full and today's weight or a goal weight can't be saved, a "Not saved" box says so, keeps the number you typed, and links to Download everything.
 - [x] 2026-12-21: Plans page: a "Your swaps" list above the days shows every exercise you swapped for every week, which day it's on and what it replaced, with "Put back" next to each and Undo.
 - [x] 2026-12-20: PR warm-up (Tools): when the browser's storage is full and "I hit it" can't save the new best, a "Not saved" box says so, links to Download everything, and the button stays ready to try again.

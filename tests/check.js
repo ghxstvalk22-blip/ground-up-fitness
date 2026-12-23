@@ -694,6 +694,20 @@ async function openPage(browser, file, viewport, hash = "") {
             await page.fill("#wt-value", "190");
             await page.locator("#weight-form button[type=submit]").click();
             check(await page.locator("#weight-list li").count() >= 1, "adding a weigh-in shows it in the list");
+            // Storage full: the Weight trend tool says Not saved, keeps the number, and links to Download everything
+            const keepWt = await page.evaluate(() => localStorage.getItem("gu-weights"));
+            await page.evaluate(() => { window.__realSetWt = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === "gu-weights") throw new DOMException("full", "QuotaExceededError"); return window.__realSetWt.call(this, k, v); }; });
+            await page.fill("#wt-value", "189");
+            await page.locator("#weight-form button[type=submit]").click();
+            await page.waitForTimeout(100);
+            const wtFull = page.locator("#weight-status .weight-full");
+            check(await wtFull.isVisible() && /couldn't be saved/.test(await wtFull.textContent()) && await wtFull.locator('a[href="me.html#my-data"]').count() === 1 && await page.inputValue("#wt-value") === "189" && await page.evaluate((w) => localStorage.getItem("gu-weights") === w, keepWt), "when storage is full, the Weight trend tool says Not saved and keeps the number");
+            check(viewport.width > 390 || await wtFull.locator("a").evaluate((a) => a.getBoundingClientRect().height) >= 44, "the Not saved link on the Weight trend tool is easy to tap");
+            check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "the Weight trend Not saved box fits without sideways scrolling");
+            await page.evaluate(() => { Storage.prototype.setItem = window.__realSetWt; });
+            await page.locator("#weight-form button[type=submit]").click();
+            await page.waitForTimeout(100);
+            check(await wtFull.count() === 0 && await page.inputValue("#wt-value") === "", "after storage frees up, Add weigh-in saves and clears the Not saved box");
             check(errors.length === 0, `no script errors ${errors.length ? JSON.stringify(errors) : ""}`);
             await page.close();
         }
