@@ -2,6 +2,11 @@
 
 Newest changes first. Each daily update adds an entry here.
 
+## 2026-12-24: Your starting point says "Not saved" when storage is full
+
+- If your phone's browser storage is full (or turned off, as in some private windows), Your starting point used to look like it saved your bodyweight, details and lifts, but they were gone next visit. Now a "Not saved" box appears right in the form, your numbers stay where you typed them, and a Download everything button helps you keep a copy before clearing space. The box goes away by itself as soon as saving works again.
+- The "Set my level to…" button there no longer changes your level halfway when it can't be saved; it shows the same box instead.
+
 ## 2026-12-23
 
 - **Weight trend tool: "Not saved" when storage is full.** On Tools, if your browser's storage is full (or turned off, as in some private windows), Add weigh-in used to clear the box as if it had worked, but nothing was saved. Now a plain "Not saved" box says so, keeps the number you typed, and links to Download everything, the same as the Bodyweight card on My progress. This was on the ideas list.

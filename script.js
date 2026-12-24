@@ -2120,7 +2120,7 @@ const levelRank = (l) => Math.max(0, LEVELS.indexOf(l));
 const levelAtLeast = (l) => levelRank(getLevel()) >= levelRank(l);
 function setLevel(l) {
     if (!LEVELS.includes(l) || l === getLevel()) return;
-    store.set("gu-level", l);
+    if (store.set("gu-level", l) === false) return false; // storage full or turned off: nothing changes
     // keep "Make it yours" in step with the level
     const p = store.get(PROFILE_KEY, {}) || {};
     p.experience = { Beginner: "new", Intermediate: "some", Advanced: "lots", Expert: "lots" }[l];
@@ -7903,6 +7903,7 @@ function setupStartingPoint() {
                     </details>
                     <div class="setup-tailored" aria-live="polite"></div>
                     <div class="setup-preview" aria-live="polite"></div>
+                    <div class="setup-save" role="status"></div>
                     <p class="fine-print">Saved only on this device. These are starting points: your logged sets take over from the first workout.</p>
                 </form>
             </div>`;
@@ -7955,7 +7956,7 @@ function setupStartingPoint() {
             raw.bodyfat = form.elements.bodyfat.value !== "" && bfv >= 3 && bfv <= 60 ? String(bfv) : "";
             raw.activity = ["1.2", "1.375", "1.55", "1.725"].includes(form.elements.activity.value) ? form.elements.activity.value : "";
             raw.avoid = [...form.querySelectorAll('input[name="avoid"]:checked')].map((c) => c.value).filter((k) => AVOID_MOVES[k]);
-            store.set(PROFILE_KEY, raw);
+            const profileOk = store.set(PROFILE_KEY, raw) !== false;
             // Weights you already lift become your estimated maxes (the Fitness Coach uses the same list)
             const maxes = store.get(MAXES_KEY, {}) || {};
             SETUP_LIFTS.forEach((lift, k) => {
@@ -7963,11 +7964,22 @@ function setupStartingPoint() {
                 if (w > 0 && w <= (raw.unit === "kg" ? 700 : 1500) && Number.isInteger(r) && r >= 1 && r <= 20) maxes[lift] = { m: Math.round(e1rm(w, r) * 10) / 10, u: raw.unit, w, r };
                 else if (!form.elements[`lift-w-${k}`].value) delete maxes[lift];
             });
-            store.set(MAXES_KEY, maxes);
+            const maxesOk = store.set(MAXES_KEY, maxes) !== false;
+            showSaveState(spot, profileOk && maxesOk ? "" : profileOk ? "The weights you already lift" : "Your bodyweight and details");
             window.dispatchEvent(new CustomEvent("profilechange"));
             render(false);
         }
     });
+    // Storage full (or turned off): the same plain "Not saved" box as the log form and Bodyweight card.
+    // Typed numbers stay in the form; the box clears itself on the next save that works.
+    function showSaveState(spot, what) {
+        const box = spot.querySelector(".setup-save");
+        if (!box) return;
+        if (!what) { box.innerHTML = ""; return; }
+        if (box.dataset.what === what && box.firstChild) return; // already showing: don't repeat it on every keystroke
+        box.dataset.what = what;
+        box.innerHTML = `<span class="finish-full log-full setup-full"><span class="log-full-text"><strong>Not saved.</strong> ${escapeHtml(what)} couldn't be saved because this browser's storage is full (or turned off, as in some private windows). What you typed is still in the form. Open My progress, tap Download everything to keep a copy, then delete what you don't need and change any answer here to save again.</span> <a class="btn btn-small" href="me.html#my-data">Download everything</a></span>`;
+    }
     const LIFTS = [["Bench press", "Bench press"], ["Back squat", "Squat"], ["Deadlift", "Deadlift"], ["Overhead press", "Overhead press"]];
     const HOME_LIFTS = [["Goblet squat", "Goblet squat"], ["Dumbbell floor press", "Floor press"], ["Bent-over dumbbell row", "Dumbbell row"], ["Dumbbell Romanian deadlift", "Romanian deadlift"]];
     // What your answers change, in plain words
@@ -8049,7 +8061,12 @@ function setupStartingPoint() {
         });
     }
     window.addEventListener("levelchange", () => render(true));
-    document.addEventListener("click", (e) => { const b = e.target.closest("[data-lift-level]"); if (b && LEVELS.includes(b.dataset.liftLevel)) setLevel(b.dataset.liftLevel); });
+    document.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-lift-level]");
+        if (!b || !LEVELS.includes(b.dataset.liftLevel)) return;
+        const spot = b.closest("[data-setup]");
+        if (setLevel(b.dataset.liftLevel) === false && spot) { showSaveState(spot, "Your level"); const a = spot.querySelector(".setup-save a"); if (a) a.focus(); }
+    });
     render(true);
 }
 

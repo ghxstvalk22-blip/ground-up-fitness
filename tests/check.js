@@ -853,6 +853,23 @@ async function openPage(browser, file, viewport, hash = "") {
             await page.waitForTimeout(100);
             const benchTop = Number((await page.locator(".setup-weights li").first().textContent()).replace(/\D+/g, ""));
             check(benchTop > benchMid, `a higher level gives heavier starting weights (${benchMid} -> ${benchTop} lb)`);
+            // Storage full: Your starting point says Not saved, keeps what you typed, and links to Download everything
+            {
+                const keepProf = await page.evaluate(() => localStorage.getItem("gu-profile"));
+                await page.evaluate(() => { window.__realSetSp = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === "gu-profile" || k === "gu-level") throw new DOMException("full", "QuotaExceededError"); return window.__realSetSp.call(this, k, v); }; });
+                await page.fill("#setup-bw-0", "190");
+                await page.waitForTimeout(100);
+                const spFull = page.locator("#setup .setup-save .setup-full");
+                check(await spFull.isVisible() && /couldn't be saved/.test(await spFull.textContent()) && await spFull.locator('a[href="me.html#my-data"]').count() === 1 && await page.inputValue("#setup-bw-0") === "190" && await page.evaluate((v) => localStorage.getItem("gu-profile") === v, keepProf), "when storage is full, Your starting point says Not saved and keeps the number");
+                check(viewport.width > 390 || await spFull.locator("a").evaluate((a) => a.getBoundingClientRect().height) >= 44, "the Not saved link in Your starting point is easy to tap");
+                check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "the Your starting point Not saved box fits without sideways scrolling");
+                await page.locator("#setup .setup-save").screenshot({ path: path.join(SHOTS, `setup-full-${viewport.name || viewport.width}.png`) }).catch(() => {});
+                check(await page.evaluate(() => setLevel("Beginner")) === false && await page.evaluate(() => getLevel()) === "Expert", "when storage is full, the level doesn't change halfway");
+                await page.evaluate(() => { Storage.prototype.setItem = window.__realSetSp; });
+                await page.fill("#setup-bw-0", "180");
+                await page.waitForTimeout(100);
+                check(await spFull.count() === 0 && await page.evaluate(() => JSON.parse(localStorage.getItem("gu-profile")).bodyweight) === "180", "after storage frees up, Your starting point saves and clears the Not saved box");
+            }
             await page.evaluate(() => { localStorage.removeItem("gu-log"); setLevel("Intermediate"); });
             await page.goto(url("programs.html", "#program-strength-3"), { waitUntil: "load" });
             await page.waitForTimeout(300);

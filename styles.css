@@ -3981,6 +3981,9 @@ body.rest-on .install-tip { display: none; }
 .pr-status:has(.pr-full) { flex-basis: 100%; font-weight: 400; }
 .pr-status .pr-full { display: block; margin: 0; color: var(--ink); }
 .pr-status .log-full-text { display: block; margin: 0 0 10px; font-size: 0.9rem; line-height: 1.4; }
+.setup-save .setup-full { display: block; margin: 12px 0 0; color: var(--ink); }
+.setup-save .log-full-text { display: block; margin: 0 0 10px; font-size: 0.9rem; line-height: 1.4; }
+.setup-save:empty { display: none; }
 
 /* Typing on a phone: the tab bar, rest timer and plan bar get out of the way of the keypad */
 @media (max-width: 760px) {
