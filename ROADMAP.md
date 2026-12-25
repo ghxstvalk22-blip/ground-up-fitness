@@ -28,8 +28,8 @@ From the 2026-10-13 phone walkthroughs (four testers playing real gym-goers), st
 
 - [ ] Your best lifts: tap a lift to see its heaviest set from each session as a small list or chart.
 - [ ] Swap list: a small "Show more" to reveal other equipment for the same muscle (handy when a machine is taken).
-- [ ] Your swaps list: tap an exercise's name to jump to it on its day card.
 - [ ] Your swaps list: a "Put them all back" button once there are three or more swaps, with Undo.
+- [ ] Your swaps list: a small "Back to Your swaps" link on the exercise you jumped to, so it is one tap back up the page.
 - [ ] Swap: when you change how many days a week you train, offer to carry your every-week swaps over to the new version of the plan.
 - [ ] Swap list: when picking a new exercise, show the suggested first weight (from the one it replaces) next to "New to you".
 - [ ] Undo for more actions: clearing this week's checkmarks and turning a light week off could use the same "Undo" message instead of a confirm box.
@@ -74,6 +74,7 @@ From the 2026-10-13 phone walkthroughs (four testers playing real gym-goers), st
 (Nothing yet.)
 
 ## Done
+- [x] 2026-12-25: Your swaps list (Plans): tap an exercise's name to jump straight to it on its day card, where it is briefly outlined.
 - [x] 2026-12-24: Your starting point (home page and My progress): when the browser's storage is full and your bodyweight, details, lifts or level can't be saved, a "Not saved" box says so, keeps what you typed, and links to Download everything.
 - [x] 2026-12-23: Weight trend tool (Tools): when the browser's storage is full and a weigh-in can't be saved, a "Not saved" box says so, keeps the number you typed, and links to Download everything.
 - [x] 2026-12-22: Bodyweight card (My progress): when the browser's storage is full and today's weight or a goal weight can't be saved, a "Not saved" box says so, keeps the number you typed, and links to Download everything.

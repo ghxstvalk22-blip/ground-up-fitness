@@ -366,8 +366,22 @@ async function openPage(browser, file, viewport, hash = "") {
                         return pick;
                     }, want);
                     await page.locator("#week-next").click(); await page.locator("#week-prev").click();
-                    check((await row.locator("strong").textContent()).trim() === kept && /^Day 1, instead of /.test((await row.locator(".my-swaps-text > span").textContent()).trim()), `Your swaps names the exercise, its day, and what it replaced (${kept})`);
-                    check((await row.locator("button").boundingBox()).height >= (viewport.width < 500 ? 44 : 30), "Put back in Your swaps is easy to tap");
+                    check((await row.locator("strong button").evaluate((b) => b.firstChild.textContent)).trim() === kept && /^Day 1, instead of /.test((await row.locator(".my-swaps-text > span").textContent()).trim()), `Your swaps names the exercise, its day, and what it replaced (${kept})`);
+                    check((await row.locator("[data-end-swap]").boundingBox()).height >= (viewport.width < 500 ? 44 : 30), "Put back in Your swaps is easy to tap");
+                    // Tapping the name jumps to that exercise on its day card
+                    {
+                        const jump = row.locator("[data-swap-jump]");
+                        check((await jump.boundingBox()).height >= (viewport.width < 500 ? 44 : 30), "the exercise name in Your swaps is easy to tap");
+                        check((await jump.textContent()).includes("show it on day 1"), "the name button says where it goes for screen readers");
+                        await jump.click();
+                        await page.waitForTimeout(150);
+                        const landed = await page.evaluate((k) => {
+                            const r = document.querySelector(`.ex-row[data-slot="${k}"]`), b = r.getBoundingClientRect();
+                            return { flash: r.classList.contains("flash"), inView: b.top >= 0 && b.bottom <= innerHeight, focused: r.contains(document.activeElement), name: r.querySelector(".ex-name").textContent.trim() };
+                        }, await jump.getAttribute("data-swap-jump"));
+                        check(landed.flash && landed.inView && landed.focused && landed.name === kept, `tapping a name in Your swaps scrolls to and outlines that exercise (${JSON.stringify(landed)})`);
+                        await box.scrollIntoViewIfNeeded();
+                    }
                     for (const scheme of ["light", "dark"]) {
                         await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
                         await box.screenshot({ path: path.join(SHOTS, `my-swaps-${name}-${scheme}.png`) });

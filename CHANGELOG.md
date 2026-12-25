@@ -2,6 +2,10 @@
 
 Newest changes first. Each daily update adds an entry here.
 
+## 2026-12-25: Tap a name in Your swaps to find it on the page
+
+- On the Plans page, the "Your swaps" list shows every exercise you swapped in for every week. Each exercise name is now a link: tap it and the page scrolls straight to that exercise on its day card and outlines it for a moment, so you don't have to hunt through the days to find it. This was on the ideas list.
+
 ## 2026-12-24: Your starting point says "Not saved" when storage is full
 
 - If your phone's browser storage is full (or turned off, as in some private windows), Your starting point used to look like it saved your bodyweight, details and lifts, but they were gone next visit. Now a "Not saved" box appears right in the form, your numbers stay where you typed them, and a Download everything button helps you keep a copy before clearing space. The box goes away by itself as soon as saving works again.

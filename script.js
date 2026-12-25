@@ -3210,7 +3210,7 @@ function setupPrograms() {
             const was = (dayLineup(state.goal, state.days, di, items, state.week, withoutSwap(key, true))[xi] || {}).name || "";
             const now = lineups[di][xi].name;
             rows.push(`<li>
-                <span class="my-swaps-text"><strong>${escapeHtml(kept)}</strong>
+                <span class="my-swaps-text"><strong><button type="button" class="my-swaps-jump" data-swap-jump="${key}">${escapeHtml(kept)}<span class="visually-hidden">: show it on day ${di + 1}</span></button></strong>
                     <span>Day ${di + 1}${was === kept ? ", also the plan's own pick this week" : was ? `, instead of ${escapeHtml(was)}` : ""}${now !== kept ? `. This week: ${escapeHtml(now)}` : ""}</span></span>
                 <button type="button" class="btn btn-compact" data-end-swap="${key}">Put back<span class="visually-hidden">: stop swapping in ${escapeHtml(kept)} on day ${di + 1}</span></button>
             </li>`);
@@ -3221,6 +3221,22 @@ function setupPrograms() {
         document.getElementById("my-swaps-list").innerHTML = rows.join("");
     }
     if (swapsBox) swapsBox.addEventListener("click", (e) => {
+        // Tap a name: scroll to that exercise on its day card and outline it briefly
+        const jump = e.target.closest("[data-swap-jump]");
+        if (jump) {
+            const row = els.grid.querySelector(`.ex-row[data-slot="${jump.dataset.swapJump}"]`);
+            if (!row) return;
+            const holder = row.closest("details");
+            if (holder) holder.open = true;
+            row.scrollIntoView({ behavior: reduceMotion.matches ? "auto" : "smooth", block: "center" });
+            row.classList.remove("flash");
+            void row.offsetWidth;
+            row.classList.add("flash");
+            row.addEventListener("animationend", () => row.classList.remove("flash"), { once: true });
+            const focusable = row.querySelector("input, button");
+            if (focusable) focusable.focus({ preventScroll: true });
+            return;
+        }
         const btn = e.target.closest("[data-end-swap]");
         if (!btn) return;
         const slot = btn.dataset.endSwap, [di, xi] = slot.split("-").map(Number), planKey = swapsKey();
