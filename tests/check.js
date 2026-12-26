@@ -380,6 +380,19 @@ async function openPage(browser, file, viewport, hash = "") {
                             return { flash: r.classList.contains("flash"), inView: b.top >= 0 && b.bottom <= innerHeight, focused: r.contains(document.activeElement), name: r.querySelector(".ex-name").textContent.trim() };
                         }, await jump.getAttribute("data-swap-jump"));
                         check(landed.flash && landed.inView && landed.focused && landed.name === kept, `tapping a name in Your swaps scrolls to and outlines that exercise (${JSON.stringify(landed)})`);
+                        // ...and a "Back to Your swaps" link on that exercise goes one tap back up
+                        const slotKey = await jump.getAttribute("data-swap-jump");
+                        const back = page.locator(`.ex-row[data-slot="${slotKey}"] .swaps-back`);
+                        check(await page.locator(".swaps-back").count() === 1 && await back.isVisible(), "the exercise you jumped to shows one Back to Your swaps link");
+                        check((await back.boundingBox()).height >= (viewport.width < 500 ? 44 : 30), "Back to Your swaps is easy to tap");
+                        if (name === "phone") await page.locator(`.ex-row[data-slot="${slotKey}"]`).screenshot({ path: path.join(SHOTS, `swaps-back-${name}.png`) });
+                        await back.click();
+                        await page.waitForTimeout(150);
+                        const returned = await page.evaluate((k) => {
+                            const j = document.querySelector(`#my-swaps [data-swap-jump="${k}"]`), b = j.getBoundingClientRect();
+                            return { focused: document.activeElement === j, inView: b.top >= 0 && b.bottom <= innerHeight, gone: !document.querySelector(".swaps-back") };
+                        }, slotKey);
+                        check(returned.focused && returned.inView && returned.gone, `Back to Your swaps returns to that name in the list (${JSON.stringify(returned)})`);
                         await box.scrollIntoViewIfNeeded();
                     }
                     for (const scheme of ["light", "dark"]) {

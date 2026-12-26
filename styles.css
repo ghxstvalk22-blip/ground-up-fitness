@@ -1637,6 +1637,8 @@ a.week-light-btn { display: inline-flex; align-items: center; text-decoration: n
 .my-swaps-jump:hover { text-decoration-color: currentColor; }
 .my-swaps-jump:focus-visible { outline: 3px solid var(--volt); outline-offset: 2px; }
 .my-swaps-list .btn { flex: 0 0 auto; border: 1px solid var(--ink); }
+.swaps-back { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 2px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; }
+.swaps-back:focus-visible { outline: 3px solid var(--volt); outline-offset: 2px; }
 
 /* Personal settings */
 .profile-panel {

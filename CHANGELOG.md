@@ -2,6 +2,10 @@
 
 Newest changes first. Each daily update adds an entry here.
 
+## 2026-12-26: A "Back to Your swaps" link
+
+- On the Plans page, tapping an exercise in the "Your swaps" list already jumps down to it on its day card. Now that exercise also shows a small "Back to Your swaps" link, so you can get back up to the list with one tap instead of scrolling. Handy on a phone when you want to check several swaps in a row. This was on the ideas list.
+
 ## 2026-12-25: Tap a name in Your swaps to find it on the page
 
 - On the Plans page, the "Your swaps" list shows every exercise you swapped in for every week. Each exercise name is now a link: tap it and the page scrolls straight to that exercise on its day card and outlines it for a moment, so you don't have to hunt through the days to find it. This was on the ideas list.

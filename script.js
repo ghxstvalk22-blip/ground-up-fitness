@@ -3233,6 +3233,23 @@ function setupPrograms() {
             void row.offsetWidth;
             row.classList.add("flash");
             row.addEventListener("animationend", () => row.classList.remove("flash"), { once: true });
+            // One tap back up: a small "Back to Your swaps" link on the exercise you landed on
+            els.grid.querySelectorAll(".swaps-back").forEach((b) => b.remove());
+            const slot = jump.dataset.swapJump;
+            const back = document.createElement("button");
+            back.type = "button";
+            back.className = "text-button swaps-back";
+            back.innerHTML = `<span aria-hidden="true">&uarr;</span> Back to Your swaps`;
+            back.addEventListener("click", (ev) => {
+                ev.stopPropagation();
+                back.remove();
+                swapsBox.open = true;
+                const to = swapsBox.querySelector(`[data-swap-jump="${slot}"]`) || swapsBox.querySelector("summary");
+                to.scrollIntoView({ behavior: reduceMotion.matches ? "auto" : "smooth", block: "center" });
+                to.focus({ preventScroll: true });
+            });
+            const line = row.querySelector(".ex-line");
+            if (line) line.after(back);
             const focusable = row.querySelector("input, button");
             if (focusable) focusable.focus({ preventScroll: true });
             return;
