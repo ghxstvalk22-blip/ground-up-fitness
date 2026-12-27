@@ -416,6 +416,40 @@ async function openPage(browser, file, viewport, hash = "") {
                     check((await row.textContent()).includes(`This week: ${other}`), "Your swaps says when this week has a different exercise");
                     await row.locator("[data-end-swap]").click();
                     check(await box.isHidden() && await nameNow() === other, "ending an every-week swap leaves this week's own swap alone");
+                    // Put them all back: shows at three or more every-week swaps, ends them all, and Undo restores them
+                    {
+                        const all = box.locator("#my-swaps-all");
+                        const setSwaps = (n) => page.evaluate((n) => {
+                            const [k, raw] = window.testSwaps, s = JSON.parse(raw);
+                            const wk = window.testWeek = Number((Object.keys(s).find((x) => x.startsWith("from")) || "from1:").slice(4).split(":")[0]) || 1;
+                            Object.keys(s).filter((x) => x.startsWith("from") || x.startsWith("w")).forEach((x) => delete s[x]);
+                            s[`w${wk}:0-0`] = "Leg press";
+                            ["Inverted row", "Lat pulldown", "Push-up", "Goblet squat"].filter((x) => EXERCISES[x]).slice(0, n).forEach((x, i) => { s[`from${wk}:${i + 1}-1`] = x; });
+                            localStorage.setItem(k, JSON.stringify(s));
+                        }, n);
+                        await setSwaps(2);
+                        await page.locator("#week-next").click(); await page.locator("#week-prev").click();
+                        check(await box.isVisible() && await all.isHidden(), "Put them all back stays hidden with only two swaps");
+                        await setSwaps(3);
+                        await page.locator("#week-next").click(); await page.locator("#week-prev").click();
+                        if (!(await box.getAttribute("open") !== null)) await box.locator("summary").click();
+                        check(await all.isVisible() && (await all.textContent()).includes("all 3 every-week swaps"), "Put them all back shows with three swaps");
+                        check((await all.boundingBox()).height >= (viewport.width < 500 ? 44 : 30), "Put them all back is easy to tap");
+                        const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem(window.testSwaps[0])));
+                        const beforeAll = await stored();
+                        for (const scheme of ["light", "dark"]) {
+                            await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+                            await box.screenshot({ path: path.join(SHOTS, `my-swaps-all-${name}-${scheme}.png`) });
+                        }
+                        await page.emulateMedia({ colorScheme: null, reducedMotion: "reduce" });
+                        await all.click();
+                        const afterAll = await stored();
+                        const allGone = await page.evaluate((a) => [1, 2, 3].every((d) => !everyWeekSwap(a, `${d}-1`, window.testWeek)) && a[`w${window.testWeek}:0-0`] === "Leg press", afterAll);
+                        check(await box.isHidden() && allGone, `Put them all back ends every every-week swap and keeps this week's own swap (${JSON.stringify(afterAll)})`);
+                        check((await page.locator("#toast").textContent()).includes("All 3 every-week swaps are off"), "Put them all back says how many it ended");
+                        await page.locator("#toast .toast-undo").click();
+                        check(await box.isVisible() && JSON.stringify(await stored()) === JSON.stringify(beforeAll) && await all.isVisible(), "Undo brings all three swaps back");
+                    }
                     await page.evaluate(() => localStorage.setItem(...window.testSwaps));
                     await page.locator("#week-next").click(); await page.locator("#week-prev").click();
                 }

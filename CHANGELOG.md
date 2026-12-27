@@ -2,6 +2,10 @@
 
 Newest changes first. Each daily update adds an entry here.
 
+## 2026-12-27: "Put them all back" in Your swaps
+
+- On the Plans page, the "Your swaps" list shows every exercise you swapped in for every week, each with its own Put back button. Once you have three or more, a **Put them all back** button now sits under the list, so you can go back to the plan's own picks in one tap instead of one by one. Weeks you've already done don't change, and any swap you made just for this week stays. If you tap it by mistake, **Undo** brings all of them back. This was on the ideas list.
+
 ## 2026-12-26: A "Back to Your swaps" link
 
 - On the Plans page, tapping an exercise in the "Your swaps" list already jumps down to it on its day card. Now that exercise also shows a small "Back to Your swaps" link, so you can get back up to the list with one tap instead of scrolling. Handy on a phone when you want to check several swaps in a row. This was on the ideas list.

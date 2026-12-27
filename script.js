@@ -3200,13 +3200,15 @@ function setupPrograms() {
 
     /* ----- Your swaps: every exercise you swapped for every week, in one list with Put back ----- */
     const swapsBox = document.getElementById("my-swaps");
+    let mySwapKeys = [];
     function renderMySwaps() {
         if (!swapsBox) return;
         const swaps = store.get(swapsKey(), {}) || {};
-        const rows = [];
+        const rows = [], keys = [];
         if (canKeepSwap()) weekItems.forEach((items, di) => items.forEach((_, xi) => {
             const key = `${di}-${xi}`, kept = everyWeekSwap(swaps, key, state.week);
             if (!kept) return;
+            keys.push(key);
             const was = (dayLineup(state.goal, state.days, di, items, state.week, withoutSwap(key, true))[xi] || {}).name || "";
             const now = lineups[di][xi].name;
             rows.push(`<li>
@@ -3216,6 +3218,13 @@ function setupPrograms() {
             </li>`);
         }));
         swapsBox.hidden = !rows.length;
+        mySwapKeys = keys;
+        // Three or more: one button puts them all back (with Undo)
+        const all = document.getElementById("my-swaps-all");
+        if (all) {
+            all.hidden = rows.length < 3;
+            all.innerHTML = `Put them all back<span class="visually-hidden">: all ${rows.length} every-week swaps</span>`;
+        }
         document.getElementById("my-swaps-count").textContent = `(${rows.length})`;
         document.getElementById("my-swaps-note").textContent = `You chose these for every week. Put back lets the plan pick that exercise again from week ${state.week} on. Earlier weeks don't change.`;
         document.getElementById("my-swaps-list").innerHTML = rows.join("");
@@ -3252,6 +3261,30 @@ function setupPrograms() {
             if (line) line.after(back);
             const focusable = row.querySelector("input, button");
             if (focusable) focusable.focus({ preventScroll: true });
+            return;
+        }
+        // Put them all back: every every-week swap ends from this week on; this week's own swaps stay
+        if (e.target.closest("[data-end-all-swaps]")) {
+            const planKey = swapsKey(), before = store.get(planKey, {}) || {}, ended = mySwapKeys.slice();
+            if (!ended.length) return;
+            let swaps = { ...before };
+            ended.forEach((slot) => { swaps = setEveryWeekSwap(swaps, slot, state.week, ""); const j = `w${state.week}:${slot}`; if (before[j]) swaps[j] = before[j]; });
+            store.set(planKey, swaps);
+            render();
+            const first = ended[0];
+            const refocus = () => (swapsBox.hidden ? els.grid.querySelector(`[data-more="${first}"]`) || els.grid.querySelector("button") : swapsBox.querySelector("summary")).focus();
+            refocus();
+            showToast("Put back", `All ${ended.length} every-week swaps are off. The plan picks those exercises again from week ${state.week} on.`);
+            const toast = document.getElementById("toast");
+            toast.insertAdjacentHTML("beforeend", '<button type="button" class="toast-link toast-undo">Undo</button>');
+            toast.querySelector(".toast-undo").addEventListener("click", () => {
+                store.set(planKey, before);
+                render();
+                toast.hidden = true;
+                swapsBox.open = true;
+                const all = document.getElementById("my-swaps-all");
+                (all && !all.hidden ? all : swapsBox.querySelector("summary")).focus();
+            });
             return;
         }
         const btn = e.target.closest("[data-end-swap]");
