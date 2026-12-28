@@ -3217,7 +3217,27 @@ function setupPrograms() {
                 <button type="button" class="btn btn-compact" data-end-swap="${key}">Put back<span class="visually-hidden">: stop swapping in ${escapeHtml(kept)} on day ${di + 1}</span></button>
             </li>`);
         }));
-        swapsBox.hidden = !rows.length;
+        // This week only: swaps made just for the week on screen, each with its own Put back
+        const weekRows = [];
+        if (state.goal !== "custom") weekItems.forEach((items, di) => items.forEach((_, xi) => {
+            const key = `${di}-${xi}`, pick = swaps[`w${state.week}:${key}`];
+            if (typeof pick !== "string" || !(typeof EXERCISES === "object" && Object.prototype.hasOwnProperty.call(EXERCISES, pick))) return;
+            const was = (dayLineup(state.goal, state.days, di, items, state.week, withoutSwap(key, false))[xi] || {}).name || "";
+            weekRows.push(`<li>
+                <span class="my-swaps-text"><strong><button type="button" class="my-swaps-jump" data-swap-jump="${key}">${escapeHtml(pick)}<span class="visually-hidden">: show it on day ${di + 1}</span></button></strong>
+                    <span>Day ${di + 1}${was && was !== pick ? `, instead of ${escapeHtml(was)}` : ""}</span></span>
+                <button type="button" class="btn btn-compact" data-end-week-swap="${key}">Put back<span class="visually-hidden">: ${escapeHtml(was && was !== pick ? `${was} back on day ${di + 1} this week` : `stop swapping in ${pick} on day ${di + 1} this week`)}</span></button>
+            </li>`);
+        }));
+        const weekBox = document.getElementById("my-swaps-week");
+        if (weekBox) {
+            weekBox.hidden = !weekRows.length;
+            document.getElementById("my-swaps-week-note").textContent = `Swapped for week ${state.week} only. Next week the plan picks these again on its own.`;
+            document.getElementById("my-swaps-week-list").innerHTML = weekRows.join("");
+        }
+        document.getElementById("my-swaps-note").hidden = !rows.length;
+        document.getElementById("my-swaps-list").hidden = !rows.length;
+        swapsBox.hidden = !rows.length && !(weekBox && weekRows.length);
         mySwapKeys = keys;
         // Three or more: one button puts them all back (with Undo)
         const all = document.getElementById("my-swaps-all");
@@ -3225,7 +3245,7 @@ function setupPrograms() {
             all.hidden = rows.length < 3;
             all.innerHTML = `Put them all back<span class="visually-hidden">: all ${rows.length} every-week swaps</span>`;
         }
-        document.getElementById("my-swaps-count").textContent = `(${rows.length})`;
+        document.getElementById("my-swaps-count").textContent = `(${rows.length + (weekBox ? weekRows.length : 0)})`;
         document.getElementById("my-swaps-note").textContent = `You chose these for every week. Put back lets the plan pick that exercise again from week ${state.week} on. Earlier weeks don't change.`;
         document.getElementById("my-swaps-list").innerHTML = rows.join("");
     }
@@ -3284,6 +3304,31 @@ function setupPrograms() {
                 swapsBox.open = true;
                 const all = document.getElementById("my-swaps-all");
                 (all && !all.hidden ? all : swapsBox.querySelector("summary")).focus();
+            });
+            return;
+        }
+        // Put back a this-week-only swap: the plan's own pick returns for this week
+        const weekBtn = e.target.closest("[data-end-week-swap]");
+        if (weekBtn) {
+            const slot = weekBtn.dataset.endWeekSwap, [di, xi] = slot.split("-").map(Number), planKey = swapsKey();
+            const before = store.get(planKey, {}) || {}, key = `w${state.week}:${slot}`;
+            if (!before[key]) return;
+            const swaps = { ...before };
+            delete swaps[key];
+            store.set(planKey, swaps);
+            render();
+            const refocus = () => (swapsBox.hidden ? els.grid.querySelector(`[data-more="${slot}"]`) || els.grid.querySelector("button") : swapsBox.querySelector("[data-end-week-swap]") || swapsBox.querySelector("summary")).focus();
+            refocus();
+            const now = lineups[di] && lineups[di][xi] ? lineups[di][xi].name : "";
+            showToast("Put back", now ? `${now} is back on day ${di + 1} for this week.` : "That swap is off for this week.");
+            const toast = document.getElementById("toast");
+            toast.insertAdjacentHTML("beforeend", '<button type="button" class="toast-link toast-undo">Undo</button>');
+            toast.querySelector(".toast-undo").addEventListener("click", () => {
+                store.set(planKey, before);
+                render();
+                toast.hidden = true;
+                swapsBox.open = true;
+                (swapsBox.querySelector(`[data-end-week-swap="${slot}"]`) || swapsBox.querySelector("summary")).focus();
             });
             return;
         }

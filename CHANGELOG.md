@@ -2,6 +2,12 @@
 
 Newest changes first. Each daily update adds an entry here.
 
+## 2026-12-28: "This week only" swaps in Your swaps
+
+- On the Plans page, the "Your swaps" list used to show only the exercises you swapped in for every week. Swaps you made for just this week now show there too, under a **This week only** heading: the exercise, its day, and what it replaced.
+- Each one has its own **Put back** button (with Undo), and tapping the exercise's name jumps to it on its day card, just like the every-week swaps.
+- Why: so every change you made to the week on screen can be seen, and undone, in one place.
+
 ## 2026-12-27: "Put them all back" in Your swaps
 
 - On the Plans page, the "Your swaps" list shows every exercise you swapped in for every week, each with its own Put back button. Once you have three or more, a **Put them all back** button now sits under the list, so you can go back to the plan's own picks in one tap instead of one by one. Weeks you've already done don't change, and any swap you made just for this week stays. If you tap it by mistake, **Undo** brings all of them back. This was on the ideas list.

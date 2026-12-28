@@ -353,7 +353,7 @@ async function openPage(browser, file, viewport, hash = "") {
                 check(await nameNow() === want && (await slot.locator(".ex-badges").textContent()).includes("Swapped every week"), `an every-week swap shows right away (${want})`);
                 // Your swaps: the same swap in one list above the days, with Put back and Undo
                 {
-                    const box = page.locator("#my-swaps"), row = box.locator("li");
+                    const box = page.locator("#my-swaps"), row = box.locator("#my-swaps-list li");
                     check(await box.isVisible() && (await box.locator("summary").textContent()).trim() === "Your swaps (1)", "Your swaps shows once an exercise is swapped for every week");
                     await box.locator("summary").click();
                     // Use an exercise the plan wouldn't pick here, so "instead of" and Put back have something to show
@@ -415,7 +415,25 @@ async function openPage(browser, file, viewport, hash = "") {
                     await page.locator("#week-next").click(); await page.locator("#week-prev").click();
                     check((await row.textContent()).includes(`This week: ${other}`), "Your swaps says when this week has a different exercise");
                     await row.locator("[data-end-swap]").click();
-                    check(await box.isHidden() && await nameNow() === other, "ending an every-week swap leaves this week's own swap alone");
+                    check(await nameNow() === other, "ending an every-week swap leaves this week's own swap alone");
+                    // ...and that this-week swap now shows under "This week only", with its own Put back and Undo
+                    {
+                        const wk = box.locator("#my-swaps-week"), wrow = wk.locator("li");
+                        check(await box.isVisible() && await wk.isVisible() && await wrow.count() === 1 && await box.locator("#my-swaps-list").isHidden() && (await box.locator("summary").textContent()).trim() === "Your swaps (1)", "a this-week swap shows under This week only, and the empty every-week list hides");
+                        check((await wrow.locator("strong button").evaluate((b) => b.firstChild.textContent)).trim() === other && /^Day 1, instead of /.test((await wrow.locator(".my-swaps-text > span").textContent()).trim()), `This week only names the exercise, its day, and what it replaced (${other})`);
+                        check((await wk.locator("#my-swaps-week-note").textContent()).includes("only"), "This week only says the swap ends with the week");
+                        const wbtn = wrow.locator("[data-end-week-swap]");
+                        check((await wbtn.boundingBox()).height >= (viewport.width < 500 ? 44 : 30), "Put back under This week only is easy to tap");
+                        for (const scheme of ["light", "dark"]) {
+                            await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+                            await box.screenshot({ path: path.join(SHOTS, `my-swaps-week-${name}-${scheme}.png`) });
+                        }
+                        await page.emulateMedia({ colorScheme: null, reducedMotion: "reduce" });
+                        await wbtn.click();
+                        check(await box.isHidden() && await nameNow() !== other && (await page.locator("#toast").textContent()).includes("for this week"), "Put back under This week only ends that swap and hides the empty list");
+                        await page.locator("#toast .toast-undo").click();
+                        check(await box.isVisible() && await nameNow() === other && await wk.isVisible(), "Undo brings the this-week swap back");
+                    }
                     // Put them all back: shows at three or more every-week swaps, ends them all, and Undo restores them
                     {
                         const all = box.locator("#my-swaps-all");
@@ -445,7 +463,7 @@ async function openPage(browser, file, viewport, hash = "") {
                         await all.click();
                         const afterAll = await stored();
                         const allGone = await page.evaluate((a) => [1, 2, 3].every((d) => !everyWeekSwap(a, `${d}-1`, window.testWeek)) && a[`w${window.testWeek}:0-0`] === "Leg press", afterAll);
-                        check(await box.isHidden() && allGone, `Put them all back ends every every-week swap and keeps this week's own swap (${JSON.stringify(afterAll)})`);
+                        check(allGone && await box.isVisible() && await box.locator("#my-swaps-week li").count() === 1 && await all.isHidden(), `Put them all back ends every every-week swap and keeps this week's own swap, still listed under This week only (${JSON.stringify(afterAll)})`);
                         check((await page.locator("#toast").textContent()).includes("All 3 every-week swaps are off"), "Put them all back says how many it ended");
                         await page.locator("#toast .toast-undo").click();
                         check(await box.isVisible() && JSON.stringify(await stored()) === JSON.stringify(beforeAll) && await all.isVisible(), "Undo brings all three swaps back");

@@ -1638,6 +1638,9 @@ a.week-light-btn { display: inline-flex; align-items: center; text-decoration: n
 .my-swaps-jump:focus-visible { outline: 3px solid var(--volt); outline-offset: 2px; }
 .my-swaps-list .btn { flex: 0 0 auto; border: 1px solid var(--ink); }
 .my-swaps-all { margin: 0 0 12px; border: 1px solid var(--ink); }
+.my-swaps-week { margin-top: 4px; }
+.my-swaps-sub { margin: 0 0 4px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 0.78rem; font-weight: 800; font-stretch: 115%; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink); }
+.my-swaps-week p { margin: 0 0 8px; }
 .swaps-back { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 2px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; }
 .swaps-back:focus-visible { outline: 3px solid var(--volt); outline-offset: 2px; }
 
