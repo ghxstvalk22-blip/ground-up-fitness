@@ -433,6 +433,22 @@ async function openPage(browser, file, viewport, hash = "") {
                         check(await box.isHidden() && await nameNow() !== other && (await page.locator("#toast").textContent()).includes("for this week"), "Put back under This week only ends that swap and hides the empty list");
                         await page.locator("#toast .toast-undo").click();
                         check(await box.isVisible() && await nameNow() === other && await wk.isVisible(), "Undo brings the this-week swap back");
+                        // Keep it every week: the this-week swap becomes an every-week swap, with Undo
+                        const keep = wrow.locator("[data-keep-week-swap]");
+                        check(await keep.isVisible() && (await keep.boundingBox()).height >= (viewport.width < 500 ? 44 : 30), "Keep it every week shows on a this-week swap and is easy to tap");
+                        const wkBefore = await page.evaluate(() => { const k = Object.keys(localStorage).find((x) => x.startsWith("gu-swaps-classic-4")); return localStorage.getItem(k); });
+                        await keep.click();
+                        const kept2 = await page.evaluate(() => { const k = Object.keys(localStorage).find((x) => x.startsWith("gu-swaps-classic-4")), s = JSON.parse(localStorage.getItem(k)); return { w: Object.keys(s).some((x) => x.startsWith("w") && s[x]), from: Object.keys(s).filter((x) => x.startsWith("from") && s[x]).map((x) => s[x]) }; });
+                        check(!kept2.w && kept2.from.includes(other) && await wk.isHidden() && await box.locator("#my-swaps-list li").count() === 1 && await nameNow() === other && (await page.locator("#toast").textContent()).includes("every week"), `Keep it every week moves the swap to the every-week list (${JSON.stringify(kept2)})`);
+                        await page.locator("#week-next").click();
+                        check(await nameNow() === other, "a kept swap is still there next week");
+                        await page.locator("#week-prev").click();
+                        await page.evaluate((v) => { const k = Object.keys(localStorage).find((x) => x.startsWith("gu-swaps-classic-4")); localStorage.setItem(k, v); }, wkBefore);
+                        await page.locator("#week-next").click(); await page.locator("#week-prev").click();
+                        check(await wk.isVisible() && await keep.isVisible(), "the this-week swap is back after restoring");
+                        await keep.click();
+                        await page.locator("#toast .toast-undo").click();
+                        check(await wk.isVisible() && await keep.isVisible() && await nameNow() === other, "Undo after Keep it every week makes it this-week only again");
                     }
                     // Put them all back: shows at three or more every-week swaps, ends them all, and Undo restores them
                     {

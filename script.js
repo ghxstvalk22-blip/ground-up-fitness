@@ -3223,16 +3223,18 @@ function setupPrograms() {
             const key = `${di}-${xi}`, pick = swaps[`w${state.week}:${key}`];
             if (typeof pick !== "string" || !(typeof EXERCISES === "object" && Object.prototype.hasOwnProperty.call(EXERCISES, pick))) return;
             const was = (dayLineup(state.goal, state.days, di, items, state.week, withoutSwap(key, false))[xi] || {}).name || "";
-            weekRows.push(`<li>
+            // Liked it? "Keep it every week" turns it into an every-week swap (not on week-by-week plans)
+            const keep = canKeepSwap() ? `<button type="button" class="btn btn-compact" data-keep-week-swap="${key}">Keep it every week<span class="visually-hidden">: ${escapeHtml(pick)} on day ${di + 1} from week ${state.week} on</span></button>` : "";
+            weekRows.push(`<li${keep ? ' class="has-keep"' : ""}>
                 <span class="my-swaps-text"><strong><button type="button" class="my-swaps-jump" data-swap-jump="${key}">${escapeHtml(pick)}<span class="visually-hidden">: show it on day ${di + 1}</span></button></strong>
                     <span>Day ${di + 1}${was && was !== pick ? `, instead of ${escapeHtml(was)}` : ""}</span></span>
-                <button type="button" class="btn btn-compact" data-end-week-swap="${key}">Put back<span class="visually-hidden">: ${escapeHtml(was && was !== pick ? `${was} back on day ${di + 1} this week` : `stop swapping in ${pick} on day ${di + 1} this week`)}</span></button>
+                <span class="my-swaps-btns">${keep}<button type="button" class="btn btn-compact" data-end-week-swap="${key}">Put back<span class="visually-hidden">: ${escapeHtml(was && was !== pick ? `${was} back on day ${di + 1} this week` : `stop swapping in ${pick} on day ${di + 1} this week`)}</span></button></span>
             </li>`);
         }));
         const weekBox = document.getElementById("my-swaps-week");
         if (weekBox) {
             weekBox.hidden = !weekRows.length;
-            document.getElementById("my-swaps-week-note").textContent = `Swapped for week ${state.week} only. Next week the plan picks these again on its own.`;
+            document.getElementById("my-swaps-week-note").textContent = `Swapped for week ${state.week} only. Next week the plan picks these again on its own${canKeepSwap() ? ", unless you tap Keep it every week" : ""}.`;
             document.getElementById("my-swaps-week-list").innerHTML = weekRows.join("");
         }
         document.getElementById("my-swaps-note").hidden = !rows.length;
@@ -3304,6 +3306,28 @@ function setupPrograms() {
                 swapsBox.open = true;
                 const all = document.getElementById("my-swaps-all");
                 (all && !all.hidden ? all : swapsBox.querySelector("summary")).focus();
+            });
+            return;
+        }
+        // Keep it every week: a this-week-only swap becomes an every-week swap from this week on (with Undo)
+        const keepBtn = e.target.closest("[data-keep-week-swap]");
+        if (keepBtn) {
+            const slot = keepBtn.dataset.keepWeekSwap, [di] = slot.split("-").map(Number), planKey = swapsKey();
+            const before = store.get(planKey, {}) || {}, pick = before[`w${state.week}:${slot}`];
+            if (!canKeepSwap() || typeof pick !== "string" || !(typeof EXERCISES === "object" && Object.prototype.hasOwnProperty.call(EXERCISES, pick))) return;
+            store.set(planKey, setEveryWeekSwap({ ...before }, slot, state.week, pick));
+            render();
+            swapsBox.open = true;
+            (swapsBox.querySelector(`[data-end-swap="${slot}"]`) || swapsBox.querySelector("summary")).focus();
+            showToast("Kept", `${pick} stays on day ${di + 1} every week from week ${state.week} on. Put back in Your swaps undoes it any time.`);
+            const toast = document.getElementById("toast");
+            toast.insertAdjacentHTML("beforeend", '<button type="button" class="toast-link toast-undo">Undo</button>');
+            toast.querySelector(".toast-undo").addEventListener("click", () => {
+                store.set(planKey, before);
+                render();
+                toast.hidden = true;
+                swapsBox.open = true;
+                (swapsBox.querySelector(`[data-keep-week-swap="${slot}"]`) || swapsBox.querySelector("summary")).focus();
             });
             return;
         }

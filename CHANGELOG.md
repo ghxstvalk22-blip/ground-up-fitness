@@ -2,6 +2,12 @@
 
 Newest changes first. Each daily update adds an entry here.
 
+## 2026-12-29: "Keep it every week" for one-week swaps
+
+- On the Plans page, each swap under **This week only** in "Your swaps" now has a **Keep it every week** button. Tap it and that exercise stays on that day every week from now on; it moves up to the every-week list, where Put back still ends it any time.
+- An Undo button appears right after, in case you tapped it by accident. Earlier weeks don't change.
+- Why: if you tried a different exercise for a week and liked it, you can keep it with one tap instead of swapping it again every week.
+
 ## 2026-12-28: "This week only" swaps in Your swaps
 
 - On the Plans page, the "Your swaps" list used to show only the exercises you swapped in for every week. Swaps you made for just this week now show there too, under a **This week only** heading: the exercise, its day, and what it replaced.

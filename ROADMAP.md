@@ -67,14 +67,15 @@ From the 2026-10-13 phone walkthroughs (four testers playing real gym-goers), st
 - [ ] Weight trend tool and Bodyweight card: say "Not removed" if Remove can't save because storage is full, instead of the weigh-in coming back on the next visit.
 - [ ] What's next card (after Finish workout): list any "New best!" sets from today's smaller lifts, so they're celebrated again at the end.
 - [ ] Plans: the same jump-and-back links from the "Optional if you're short on time" note, so people can see which exercises they could skip.
-- [ ] Your swaps list: a "Keep it every week" button on a this-week-only swap, for people who liked the change and want to keep it.
 - [ ] Your swaps list: when the only swaps are for this week, a short line under the summary on the next week saying last week's swaps ended on their own.
+- [ ] Swap list on a day card: when you pick the same exercise as a one-week swap two weeks running, gently offer "Keep it every week?" right there.
 
 ## Blocked
 
 (Nothing yet.)
 
 ## Done
+- [x] 2026-12-29: Your swaps list (Plans): each "This week only" swap has a "Keep it every week" button that turns it into an every-week swap from this week on, with Undo (not on week-by-week plans).
 - [x] 2026-12-28: Your swaps list (Plans): a "This week only" section lists swaps made for just the week on screen, each with the exercise it replaced, a tap-to-jump name, and its own Put back with Undo.
 - [x] 2026-12-27: Your swaps list (Plans): once there are three or more every-week swaps, a "Put them all back" button ends them all at once (this week's own one-off swaps stay), with Undo.
 - [x] 2026-12-26: Your swaps list (Plans): after tapping an exercise's name to jump to it, a small "Back to Your swaps" link on that exercise takes you one tap back up to the list.

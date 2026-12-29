@@ -1637,6 +1637,12 @@ a.week-light-btn { display: inline-flex; align-items: center; text-decoration: n
 .my-swaps-jump:hover { text-decoration-color: currentColor; }
 .my-swaps-jump:focus-visible { outline: 3px solid var(--volt); outline-offset: 2px; }
 .my-swaps-list .btn { flex: 0 0 auto; border: 1px solid var(--ink); }
+.my-swaps-btns { display: flex; flex: 0 0 auto; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+@media (max-width: 600px) {
+  .my-swaps-list li.has-keep { flex-wrap: wrap; }
+  .my-swaps-list li.has-keep .my-swaps-text { flex: 1 1 100%; }
+  .my-swaps-list li.has-keep .my-swaps-btns { flex: 1 1 100%; justify-content: flex-start; }
+}
 .my-swaps-all { margin: 0 0 12px; border: 1px solid var(--ink); }
 .my-swaps-week { margin-top: 4px; }
 .my-swaps-sub { margin: 0 0 4px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 0.78rem; font-weight: 800; font-stretch: 115%; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink); }
