@@ -4002,7 +4002,31 @@ function setupPrograms() {
             const now = lineups[di] && lineups[di][xi] ? lineups[di][xi].name : to;
             if (every && to) showToast("Swapped every week", `${now} is in your plan every week from here on. Tap Swap to change it back.`);
             else if (every) showToast("Put back", `${now} is back, and the plan picks this exercise again from here on.`);
-            else showToast("Swapped", `${from} is now ${now} for this week.`);
+            else {
+                // Same one-week pick as last week: gently offer to keep it every week, right in the message
+                const slot = `${di}-${xi}`, twice = to && canKeepSwap() && state.week > 1 && swaps[`w${state.week - 1}:${slot}`] === to;
+                showToast("Swapped", `${from} is now ${now} for this week.${twice ? ` You picked ${now} last week too. Keep it every week?` : ""}`);
+                if (twice) {
+                    const toast = document.getElementById("toast"), planKey = swapsKey(), week = state.week;
+                    toast.insertAdjacentHTML("beforeend", `<button type="button" class="toast-link toast-keep">Keep it every week<span class="visually-hidden">: ${escapeHtml(now)} on day ${di + 1} from week ${week} on</span></button>`);
+                    toast.querySelector(".toast-keep").addEventListener("click", () => {
+                        const before = store.get(planKey, {}) || {};
+                        if (state.week !== week || before[`w${week}:${slot}`] !== to) { toast.hidden = true; return; }
+                        store.set(planKey, setEveryWeekSwap({ ...before }, slot, week, to));
+                        render();
+                        const refocus = () => { const b = els.grid.querySelector(`[data-swap="${slot}"]`) || els.grid.querySelector(`[data-more="${slot}"]`); if (b) b.focus(); };
+                        refocus();
+                        showToast("Kept", `${to} stays on day ${di + 1} every week from week ${week} on. Put back in Your swaps undoes it any time.`);
+                        toast.insertAdjacentHTML("beforeend", '<button type="button" class="toast-link toast-undo">Undo</button>');
+                        toast.querySelector(".toast-undo").addEventListener("click", () => {
+                            store.set(planKey, before);
+                            render();
+                            toast.hidden = true;
+                            refocus();
+                        });
+                    });
+                }
+            }
             const again = els.grid.querySelector(`[data-swap="${di}-${xi}"]`) || els.grid.querySelector(`[data-more="${di}-${xi}"]`);
             if (again) again.focus();
             return;

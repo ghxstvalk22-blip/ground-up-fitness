@@ -449,6 +449,49 @@ async function openPage(browser, file, viewport, hash = "") {
                         await keep.click();
                         await page.locator("#toast .toast-undo").click();
                         check(await wk.isVisible() && await keep.isVisible() && await nameNow() === other, "Undo after Keep it every week makes it this-week only again");
+                        // Same one-week swap two weeks running: the Swapped message offers "Keep it every week"
+                        {
+                            const slot = await wrow.locator("[data-swap-jump]").getAttribute("data-swap-jump");
+                            const saved = await page.evaluate(() => { const k = Object.keys(localStorage).find((x) => x.startsWith("gu-swaps-classic-4")); return localStorage.getItem(k); });
+                            await page.locator("#week-next").click();
+                            const openPanel = async () => {
+                                await page.evaluate((s) => { const r = document.querySelector(`.ex-row[data-slot="${s}"]`), d = r && r.closest("details"); if (d) d.open = true; }, slot);
+                                const more = page.locator(`[data-more="${slot}"]`);
+                                if (await page.locator(`#more-${slot}`).isHidden()) await more.click();
+                                await page.locator(`[data-swap="${slot}"]`).click();
+                            };
+                            await openPanel();
+                            const opt = page.locator(`#swap-${slot} .swap-opt`).first();
+                            const pick2 = (await opt.getAttribute("data-name")) || "";
+                            // A one-time pick (nothing last week) gets no offer
+                            await opt.click();
+                            check(await page.locator("#toast .toast-keep").count() === 0, "a first one-week swap doesn't offer Keep it every week");
+                            const wkNow = await page.evaluate((a) => {
+                                const k = Object.keys(localStorage).find((x) => x.startsWith("gu-swaps-classic-4")), s = JSON.parse(localStorage.getItem(k));
+                                const key = Object.keys(s).find((x) => x.startsWith("w") && x.endsWith(`:${a.slot}`) && s[x] === a.pick2), w = Number(key.slice(1).split(":")[0]);
+                                delete s[key]; s[`w${w - 1}:${a.slot}`] = a.pick2; localStorage.setItem(k, JSON.stringify(s)); return w;
+                            }, { slot, pick2 });
+                            await page.locator("#week-prev").click(); await page.locator("#week-next").click();
+                            await openPanel();
+                            await page.locator(`#swap-${slot} .swap-opt[data-name="${pick2}"]`).click();
+                            const offer = page.locator("#toast .toast-keep");
+                            check(await offer.isVisible() && (await offer.boundingBox()).height >= 44 && (await page.locator("#toast").textContent()).includes("last week too"), `picking ${pick2} a second week running offers Keep it every week`);
+                            if (name === "phone") for (const scheme of ["light", "dark"]) {
+                                await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+                                await page.screenshot({ path: path.join(SHOTS, `swap-twice-${scheme}.png`), animations: "disabled", timeout: 10000 });
+                            }
+                            await page.emulateMedia({ colorScheme: null, reducedMotion: "reduce" });
+                            await offer.click();
+                            const after = await page.evaluate((a) => { const k = Object.keys(localStorage).find((x) => x.startsWith("gu-swaps-classic-4")), s = JSON.parse(localStorage.getItem(k)); return { from: s[`from${a.w}:${a.slot}`], w: s[`w${a.w}:${a.slot}`] }; }, { slot, w: wkNow });
+                            check(after.from === pick2 && !after.w && (await page.locator("#toast").textContent()).includes("every week"), `Keep it every week from the message makes it an every-week swap (${JSON.stringify(after)})`);
+                            await page.locator("#toast .toast-undo").click();
+                            const undone = await page.evaluate((a) => { const k = Object.keys(localStorage).find((x) => x.startsWith("gu-swaps-classic-4")), s = JSON.parse(localStorage.getItem(k)); return { from: s[`from${a.w}:${a.slot}`], w: s[`w${a.w}:${a.slot}`] }; }, { slot, w: wkNow });
+                            check(!undone.from && undone.w === pick2, `Undo makes it a one-week swap again (${JSON.stringify(undone)})`);
+                            await page.locator("#week-prev").click();
+                            await page.evaluate((v) => { const k = Object.keys(localStorage).find((x) => x.startsWith("gu-swaps-classic-4")); localStorage.setItem(k, v); }, saved);
+                            await page.locator("#week-next").click(); await page.locator("#week-prev").click();
+                            check(await wk.isVisible() && await nameNow() === other, "the earlier this-week swap is back after the two-weeks test");
+                        }
                     }
                     // Put them all back: shows at three or more every-week swaps, ends them all, and Undo restores them
                     {
