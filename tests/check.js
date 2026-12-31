@@ -2830,6 +2830,7 @@ async function openPage(browser, file, viewport, hash = "") {
             await gfb.click();
             check(await gfb.getAttribute("aria-pressed") === "true" && !(await seitan.isVisible()) && !(await bread.isVisible()) && await page.locator("#pf-carbs-list li", { hasText: "Quinoa" }).isVisible() && await page.locator("#pf-plant-list li", { hasText: "Tempeh" }).isVisible() && await page.locator("#pf-meat-list").isVisible(), "Gluten-free hides seitan, wheat bread and pasta but keeps quinoa, tempeh and meat");
             check(/Seitan, wheat bread and regular pasta hidden/.test(await page.locator("#pf-veg-note").textContent()) && /registered dietitian/.test(await page.locator("#pf-veg-note").textContent()) && /gluten-free wraps/.test(await page.locator("#pf-day").innerText()), "Gluten-free explains what it hid, points to a dietitian, and adds a tip to the sample day");
+            check((await page.locator("#pf-plant .pf-count").textContent()) === "9 of 10 shown" && (await page.locator("#pf-carbs .pf-count").textContent()) === "4 of 6 shown" && await page.locator("#pf-meat .pf-count").count() === 0 && await page.locator("#pf-carbs").evaluate((h) => h.scrollWidth <= h.parentElement.clientWidth + 1), "Gluten-free puts a small \"4 of 6 shown\" count on groups it trims, and none on full groups");
             await page.locator("#pf-vegan").click();
             check(await gfb.getAttribute("aria-pressed") === "true" && await page.locator("#pf-vegan").getAttribute("aria-pressed") === "true" && !(await seitan.isVisible()) && !(await page.locator("#pf-dairy-list").isVisible()) && /eggs and dairy hidden/i.test(await page.locator("#pf-veg-note").textContent()) && /wheat bread/.test(await page.locator("#pf-veg-note").textContent()), "Gluten-free and Vegan work together");
             check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "three filter buttons fit without sideways scrolling");
@@ -2848,6 +2849,7 @@ async function openPage(browser, file, viewport, hash = "") {
             await gfb.click();
             await page.locator("#pf-showing-clear").click();
             check(await page.locator("#pf-veg").getAttribute("aria-pressed") === "false" && await gfb.getAttribute("aria-pressed") === "false" && await seitan.isVisible() && await page.locator("#pf-meat-list").isVisible() && !(await page.locator("#pf-showing").isVisible()) && await page.evaluate(() => localStorage.getItem("gu-pf-gf") === "false"), "Show all foods turns every filter off and is remembered");
+            check(await page.locator("#faq-protein-foods .pf-count").count() === 0, "the group counts go away when every food shows again");
             await page.evaluate(() => { localStorage.removeItem("gu-pf-veg"); localStorage.removeItem("gu-pf-gf"); });
             await page.locator("#faq-protein-foods").screenshot({ path: path.join(SHOTS, `${name}-basics-protein.png`) });
             await page.evaluate(() => { document.documentElement.dataset.theme = "dark"; });

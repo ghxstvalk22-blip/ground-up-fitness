@@ -2,6 +2,12 @@
 
 Newest changes first. Each daily update adds an entry here.
 
+## 2026-12-31: "4 of 6 shown" on the protein foods list
+
+- On Gym basics, in "Which foods have the most protein?", a food group that has some foods hidden by a filter now shows a small count next to its heading, like **9 of 10 shown** under Plant foods or **4 of 6 shown** under Everyday carbs when Gluten-free is on.
+- Groups with every food showing have no count, and the counts go away when you tap Show all foods.
+- Why: with a filter on, it wasn't obvious that a group was shorter than usual. The count makes it clear something is hidden, not missing.
+
 ## 2026-12-30: "Keep it every week?" when you swap the same exercise two weeks running
 
 - On the Plans page, if you swap an exercise for **this week only** and you picked that same exercise for that spot last week too, the "Swapped" message now says so and offers a **Keep it every week** button.

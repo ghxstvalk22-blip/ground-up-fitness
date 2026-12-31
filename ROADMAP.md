@@ -50,8 +50,8 @@ From the 2026-10-13 phone walkthroughs (four testers playing real gym-goers), st
 - [ ] Protein foods list: a "Plan my day" link under the sample day that asks the Fitness Coach for a whole high-protein day with the same Vegetarian/Vegan choice.
 - [ ] Fitness Coach: vegetarian dinner ideas could include a tempeh option too, now that the vegan list has one.
 - [ ] Gym basics: the same "Jump to" and "Back to top" links for other long answers, if any grow past a couple of screens on a phone.
-- [ ] Protein foods list: a small count next to each group heading ("4 of 6 shown") when a filter hides some foods.
 - [ ] Fitness Coach: when someone types "gluten-free", offer a button to save it as the Gluten-free choice on the protein foods list, so later ideas start gluten-free.
+- [ ] Protein foods list: tapping a group's "4 of 6 shown" count could show the hidden foods greyed out for a moment, so people see what the filter left out.
 - [ ] Fitness Coach: when Gluten-free is on, the vegan note could leave seitan out instead of naming it with a "skip it" warning.
 - [ ] Up next card on the home page: when today's workout is in progress and other days are unfinished, a short "Finish older ones" hint in the In progress line.
 - [ ] Log tab: after "Not a workout" clears a day, briefly highlight the next unfinished day in the picker so it is clear what is left.
@@ -76,6 +76,7 @@ From the 2026-10-13 phone walkthroughs (four testers playing real gym-goers), st
 (Nothing yet.)
 
 ## Done
+- [x] 2026-12-31: Protein foods list (Gym basics): a small "4 of 6 shown" count next to a food group heading when a filter (like Gluten-free) hides some of its foods.
 - [x] 2026-12-30: Swap list on a day card: picking the same exercise as a one-week swap two weeks running offers "Keep it every week" in the Swapped message, with Undo.
 - [x] 2026-12-29: Your swaps list (Plans): each "This week only" swap has a "Keep it every week" button that turns it into an every-week swap from this week on, with Undo (not on week-by-week plans).
 - [x] 2026-12-28: Your swaps list (Plans): a "This week only" section lists swaps made for just the week on screen, each with the exercise it replaced, a tap-to-jump name, and its own Put back with Undo.

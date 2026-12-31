@@ -687,6 +687,18 @@ function setupProteinVeg() {
         if (gfBtn) gfBtn.setAttribute("aria-pressed", gf ? "true" : "false");
         const parts = [NOTES[mode], gf ? GF_NOTE : ""].filter(Boolean);
         note.textContent = parts.join(" ") || (announce ? "Showing all foods." : "");
+        // A small "4 of 6 shown" next to each food group heading when a filter hides some of its foods
+        list.querySelectorAll(".pf-head").forEach((head) => {
+            const group = head.nextElementSibling;
+            if (!group || !group.classList.contains("protein-foods")) return;
+            const items = group.querySelectorAll("li");
+            const shown = [...items].filter((li) => !(gf && li.hasAttribute("data-gluten"))).length;
+            let count = head.querySelector(".pf-count");
+            if (shown < items.length) {
+                if (!count) { count = document.createElement("span"); count.className = "pf-count"; head.appendChild(count); }
+                count.textContent = `${shown} of ${items.length} shown`;
+            } else if (count) count.remove();
+        });
         // A short "Showing: Vegan, Gluten-free" line at the top, so people who come back later know why foods are missing
         if (showing && showingText) {
             const on = [mode === "veg" ? "Vegetarian" : mode === "vegan" ? "Vegan" : "", gf ? "Gluten-free" : ""].filter(Boolean);
