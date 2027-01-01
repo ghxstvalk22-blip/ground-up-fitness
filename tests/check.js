@@ -466,6 +466,8 @@ async function openPage(browser, file, viewport, hash = "") {
                             // A one-time pick (nothing last week) gets no offer
                             await opt.click();
                             check(await page.locator("#toast .toast-keep").count() === 0, "a first one-week swap doesn't offer Keep it every week");
+                            const twiceTag = page.locator(`#my-swaps-week-list li:has([data-swap-jump="${slot}"]) .my-swaps-twice`);
+                            check(await twiceTag.count() === 0, "a first one-week swap has no Picked 2 weeks running tag in Your swaps");
                             const wkNow = await page.evaluate((a) => {
                                 const k = Object.keys(localStorage).find((x) => x.startsWith("gu-swaps-classic-4")), s = JSON.parse(localStorage.getItem(k));
                                 const key = Object.keys(s).find((x) => x.startsWith("w") && x.endsWith(`:${a.slot}`) && s[x] === a.pick2), w = Number(key.slice(1).split(":")[0]);
@@ -476,8 +478,10 @@ async function openPage(browser, file, viewport, hash = "") {
                             await page.locator(`#swap-${slot} .swap-opt[data-name="${pick2}"]`).click();
                             const offer = page.locator("#toast .toast-keep");
                             check(await offer.isVisible() && (await offer.boundingBox()).height >= 44 && (await page.locator("#toast").textContent()).includes("last week too"), `picking ${pick2} a second week running offers Keep it every week`);
+                            check(await twiceTag.isVisible() && (await twiceTag.textContent()).includes("2 weeks running"), "Your swaps tags a this-week swap picked 2 weeks running");
                             if (name === "phone") for (const scheme of ["light", "dark"]) {
                                 await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+                                await page.locator("#my-swaps").screenshot({ path: path.join(SHOTS, `swap-twice-tag-${scheme}.png`), animations: "disabled", timeout: 10000 }).catch(() => {});
                                 await page.screenshot({ path: path.join(SHOTS, `swap-twice-${scheme}.png`), animations: "disabled", timeout: 10000 });
                             }
                             await page.emulateMedia({ colorScheme: null, reducedMotion: "reduce" });

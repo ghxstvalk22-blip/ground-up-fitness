@@ -3237,9 +3237,11 @@ function setupPrograms() {
             const was = (dayLineup(state.goal, state.days, di, items, state.week, withoutSwap(key, false))[xi] || {}).name || "";
             // Liked it? "Keep it every week" turns it into an every-week swap (not on week-by-week plans)
             const keep = canKeepSwap() ? `<button type="button" class="btn btn-compact" data-keep-week-swap="${key}">Keep it every week<span class="visually-hidden">: ${escapeHtml(pick)} on day ${di + 1} from week ${state.week} on</span></button>` : "";
+            // Same pick as last week: a small "Picked 2 weeks running" tag next to its Keep it every week button
+            const twice = keep && state.week > 1 && swaps[`w${state.week - 1}:${key}`] === pick;
             weekRows.push(`<li${keep ? ' class="has-keep"' : ""}>
                 <span class="my-swaps-text"><strong><button type="button" class="my-swaps-jump" data-swap-jump="${key}">${escapeHtml(pick)}<span class="visually-hidden">: show it on day ${di + 1}</span></button></strong>
-                    <span>Day ${di + 1}${was && was !== pick ? `, instead of ${escapeHtml(was)}` : ""}</span></span>
+                    <span>Day ${di + 1}${was && was !== pick ? `, instead of ${escapeHtml(was)}` : ""}</span>${twice ? '<span class="my-swaps-twice">Picked 2 weeks running</span>' : ""}</span>
                 <span class="my-swaps-btns">${keep}<button type="button" class="btn btn-compact" data-end-week-swap="${key}">Put back<span class="visually-hidden">: ${escapeHtml(was && was !== pick ? `${was} back on day ${di + 1} this week` : `stop swapping in ${pick} on day ${di + 1} this week`)}</span></button></span>
             </li>`);
         }));

@@ -1643,6 +1643,7 @@ a.week-light-btn { display: inline-flex; align-items: center; text-decoration: n
   .my-swaps-list li.has-keep .my-swaps-text { flex: 1 1 100%; }
   .my-swaps-list li.has-keep .my-swaps-btns { flex: 1 1 100%; justify-content: flex-start; }
 }
+.my-swaps-twice { display: table; margin-top: 6px; padding: 3px 8px; border: 1px solid var(--ink); color: var(--ink); font-size: 0.68rem; font-weight: 800; font-stretch: 115%; letter-spacing: 0.12em; text-transform: uppercase; }
 .my-swaps-all { margin: 0 0 12px; border: 1px solid var(--ink); }
 .my-swaps-week { margin-top: 4px; }
 .my-swaps-sub { margin: 0 0 4px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 0.78rem; font-weight: 800; font-stretch: 115%; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink); }

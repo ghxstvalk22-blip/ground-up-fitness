@@ -68,7 +68,7 @@ From the 2026-10-13 phone walkthroughs (four testers playing real gym-goers), st
 - [ ] What's next card (after Finish workout): list any "New best!" sets from today's smaller lifts, so they're celebrated again at the end.
 - [ ] Plans: the same jump-and-back links from the "Optional if you're short on time" note, so people can see which exercises they could skip.
 - [ ] Your swaps list: when the only swaps are for this week, a short line under the summary on the next week saying last week's swaps ended on their own.
-- [ ] Your swaps list: a small "Picked 2 weeks running" tag on a this-week swap that matches last week's, next to its Keep it every week button.
+- [ ] Your swaps list: a "Picked 3 weeks running" (or more) count when the same one-week swap keeps coming back.
 - [ ] Swap list on a day card: mark the exercise you picked last week for that spot ("Last week") so it is quick to pick again.
 
 ## Blocked
@@ -76,6 +76,7 @@ From the 2026-10-13 phone walkthroughs (four testers playing real gym-goers), st
 (Nothing yet.)
 
 ## Done
+- [x] 2027-01-01: Your swaps list: a small "Picked 2 weeks running" tag on a this-week swap that matches last week's pick, right above its Keep it every week button.
 - [x] 2026-12-31: Protein foods list (Gym basics): a small "4 of 6 shown" count next to a food group heading when a filter (like Gluten-free) hides some of its foods.
 - [x] 2026-12-30: Swap list on a day card: picking the same exercise as a one-week swap two weeks running offers "Keep it every week" in the Swapped message, with Undo.
 - [x] 2026-12-29: Your swaps list (Plans): each "This week only" swap has a "Keep it every week" button that turns it into an every-week swap from this week on, with Undo (not on week-by-week plans).

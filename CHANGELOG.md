@@ -2,6 +2,12 @@
 
 Newest changes first. Each daily update adds an entry here.
 
+## 2027-01-01: "Picked 2 weeks running" in Your swaps
+
+- On the Plans page, in **Your swaps** (above the days), a this-week-only swap now shows a small **Picked 2 weeks running** tag when you chose the same exercise for that spot last week too. It sits right above the Keep it every week button.
+- A first-time swap has no tag.
+- Why: if you keep picking the same swap each week, the tag is a quiet hint that Keep it every week would save you doing it again.
+
 ## 2026-12-31: "4 of 6 shown" on the protein foods list
 
 - On Gym basics, in "Which foods have the most protein?", a food group that has some foods hidden by a filter now shows a small count next to its heading, like **9 of 10 shown** under Plant foods or **4 of 6 shown** under Everyday carbs when Gluten-free is on.
