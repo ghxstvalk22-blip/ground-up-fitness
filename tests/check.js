@@ -491,6 +491,22 @@ async function openPage(browser, file, viewport, hash = "") {
                             await page.locator("#toast .toast-undo").click();
                             const undone = await page.evaluate((a) => { const k = Object.keys(localStorage).find((x) => x.startsWith("gu-swaps-classic-4")), s = JSON.parse(localStorage.getItem(k)); return { from: s[`from${a.w}:${a.slot}`], w: s[`w${a.w}:${a.slot}`] }; }, { slot, w: wkNow });
                             check(!undone.from && undone.w === pick2, `Undo makes it a one-week swap again (${JSON.stringify(undone)})`);
+                            // A third week running: the same pick next week makes the tag count up ("Picked 3 weeks running")
+                            {
+                                await page.evaluate((a) => { const k = Object.keys(localStorage).find((x) => x.startsWith("gu-swaps-classic-4")), s = JSON.parse(localStorage.getItem(k)); s[`w${a.w + 1}:${a.slot}`] = a.pick2; localStorage.setItem(k, JSON.stringify(s)); }, { slot, w: wkNow, pick2 });
+                                await page.locator("#week-next").click();
+                                check(await twiceTag.isVisible() && (await twiceTag.textContent()).includes("3 weeks running"), `Your swaps counts a this-week swap picked 3 weeks running (${await twiceTag.textContent().catch(() => "")})`);
+                                if (name === "phone") for (const scheme of ["light", "dark"]) {
+                                    await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+                                    await page.locator("#my-swaps").screenshot({ path: path.join(SHOTS, `swap-three-tag-${scheme}.png`), animations: "disabled", timeout: 10000 }).catch(() => {});
+                                }
+                                await page.emulateMedia({ colorScheme: null, reducedMotion: "reduce" });
+                                // A gap breaks the run: the pick two weeks back doesn't count without last week's
+                                await page.evaluate((a) => { const k = Object.keys(localStorage).find((x) => x.startsWith("gu-swaps-classic-4")), s = JSON.parse(localStorage.getItem(k)); delete s[`w${a.w}:${a.slot}`]; localStorage.setItem(k, JSON.stringify(s)); }, { slot, w: wkNow });
+                                await page.locator("#week-prev").click(); await page.locator("#week-next").click();
+                                check(await twiceTag.count() === 0, "a gap week breaks the Picked N weeks running count");
+                                await page.locator("#week-prev").click();
+                            }
                             await page.locator("#week-prev").click();
                             await page.evaluate((v) => { const k = Object.keys(localStorage).find((x) => x.startsWith("gu-swaps-classic-4")); localStorage.setItem(k, v); }, saved);
                             await page.locator("#week-next").click(); await page.locator("#week-prev").click();

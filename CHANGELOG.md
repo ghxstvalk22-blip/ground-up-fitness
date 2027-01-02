@@ -2,6 +2,12 @@
 
 Newest changes first. Each daily update adds an entry here.
 
+## 2027-01-02: "Picked 3 weeks running" in Your swaps
+
+- On the Plans page, in **Your swaps**, the tag on a this-week-only swap now counts how many weeks in a row you've picked it: **Picked 2 weeks running**, then **3**, **4**, and so on.
+- If you skip a week, the count starts over.
+- Why: the longer a swap keeps coming back, the clearer it is that Keep it every week would save you redoing it each week.
+
 ## 2027-01-01: "Picked 2 weeks running" in Your swaps
 
 - On the Plans page, in **Your swaps** (above the days), a this-week-only swap now shows a small **Picked 2 weeks running** tag when you chose the same exercise for that spot last week too. It sits right above the Keep it every week button.
